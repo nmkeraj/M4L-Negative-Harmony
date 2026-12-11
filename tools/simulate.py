@@ -24,6 +24,8 @@ class Patch:
         if o=='obj-35': s.midi.append(tuple(v)); return
         if mc=='textbutton':
             if isinstance(v,str) and v.startswith('set '): st['on']=int(v.split()[1]); return
+            if isinstance(v,str) and v!='click':
+                a_=v.split(); st[a_[0]]=' '.join(a_[1:]); return
             if v=='click':
                 if b.get('mode')==1: st['on']=1-st.get('on',0)
                 E(0,b['text'])
@@ -39,7 +41,7 @@ class Patch:
                 a_=v.split(); st[a_[0]]=a_[1:]; return
             if v=='bang': E(0,st.get('v',0)); return
             v=first(v); st['v']=v; E(0,v); return
-        if mc in('live.text','live.toggle','live.menu'): st['v']=first(v); E(0,first(v)); return
+        if mc in('live.text','live.toggle','live.menu','live.tab'): st['v']=first(v); E(0,first(v)); return
         if mc=='message':
             if inl==0:
                 if not re.fullmatch(r'[-\d\s,]+',t):
@@ -69,6 +71,12 @@ class Patch:
                 x=first(v); ks=[int(z) for z in a[1:]]
                 E(ks.index(x),'bang') if x in ks else E(len(ks),x)
             return
+        if a[0]=='zl' and a[1]=='lookup':
+            if inl==1: st['l']=v.split() if isinstance(v,str) else v; return
+            E(0,st['l'][first(v)]); return
+        if a[0]=='sprintf':
+            if inl==1: st['o']=first(v); return
+            E(0,'text '+str(v)+str(st.get('o',0))); return
         if t=='cpuclock': E(0,float(s.now)); return
         if a[0]=='f':
             if inl==1: st['v']=first(v); return
@@ -97,6 +105,7 @@ class Patch:
         if a[0]=='prepend': E(0,' '.join(a[1:]+[str(first(v))])); return
         if t=='zl rev': E(0,list(reversed(v))); return
         if a[0]=='i':
+            if 'v' not in st and len(a)>1: st['v']=int(a[1])
             if inl==1: st['v']=first(v); return
             if v!='bang': st['v']=v
             E(0,st.get('v',0)); return
@@ -111,11 +120,19 @@ class Patch:
     def setroot(s,r): s.recv('obj-130',0,r)
     def note(s,n,v): s.midi.clear(); s.recv('obj-32',0,[n,v]) if False else s.emit('obj-32',0,[n,v]); return [m for m in s.midi]
 
+def mk(F):
+    """Patch with the load-time outputs Live gives: each live.tab sends its initial value."""
+    P=Patch(F)
+    for k,b in P.B.items():
+        if b['maxclass']=='live.tab':
+            P.recv(k,0,b['saved_attribute_attributes']['valueof'].get('parameter_initial',[0])[0])
+    return P
+
 if __name__=='__main__':
     names='C C# D D# E F F# G G# A A# B'.split()
     for label,F in [(f,f) for f in sys.argv[1:]]:
         print('=====',label)
-        P=Patch(F); P.recv('obj-4',0,0); P.setroot(0)
+        P=mk(F); P.recv('obj-4',0,0); P.setroot(0)
         for mode in (0,1):
             P.recv('obj-23',0,mode)
             outs=[P.note(n,100) for n in range(60,72)]
@@ -159,7 +176,7 @@ if __name__=='__main__':
                     if not ok: bad.append((root,n,o,f))
             print(' mode',mode,'bad (root,note) over all 12 roots x 128 notes:',len(bad),bad[:3])
         for echo in (False,True):
-            P=Patch(F); P.echo=echo
+            P=mk(F); P.echo=echo
             btn={b['text']:k for k,b in P.B.items() if b['maxclass']=='textbutton'}
             try:
                 out=[]
