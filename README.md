@@ -19,9 +19,21 @@ so:
 Major chords become minor chords, V7 becomes iv-type sounds, and so on, while the
 voice leading stays smooth.
 
+## Two versions
+
+| `Negative Harmony Mod.amxd` | `Negative Harmony Mod Co5.amxd` |
+|---|---|
+| ![Chromatic circle](docs/device.png) | ![Circle of fifths](docs/device-co5.png) |
+| Notes in chromatic order: C, C#, D, … | Notes as a circle of fifths: C, G, D, A, E, B, F#, C#, G#, D#, A#, F |
+
+Both do exactly the same thing to your MIDI and have the same controls; only the
+circle is laid out differently. In the circle of fifths, the mirror axis runs between
+the root and its fifth (C and G for root C), so each note's negative-harmony partner
+is its reflection across that line.
+
 ## Installation
 
-1. Download `Negative Harmony Mod.amxd`.
+1. Download `Negative Harmony Mod.amxd`, or `Negative Harmony Mod Co5.amxd` for the circle-of-fifths layout.
 2. Drag it onto a MIDI track in Ableton Live, before the instrument.
 3. Requires Live with Max for Live. It was last saved with Max 9.1.
 
