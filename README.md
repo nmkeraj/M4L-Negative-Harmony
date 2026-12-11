@@ -30,7 +30,7 @@ voice leading stays smooth.
 | Control | What it does |
 |---|---|
 | **Root** | The key of the mirror. Pick it from the menu, or click any note on the circle. The root note's letter turns orange. |
-| **MIDI Root** (tick box) | Tick it, then play any note in any octave: that note becomes the Root, it is not played, and the box unticks itself. Releasing a note you were already holding doesn't count. |
+| **MIDI** (tick box) | Tick it, then play any note in any octave: that note becomes the Root, it is not played, and the box unticks itself. Releasing a note you were already holding doesn't count. |
 | **Translate to: Higher Note / Nearest Note** | Where the mirrored note lands. *Nearest Note* keeps it within about a fifth of the original. *Higher Note* always puts it at or above the original. |
 | **In / Out** | Shows the last incoming note and the note sent out. |
 
