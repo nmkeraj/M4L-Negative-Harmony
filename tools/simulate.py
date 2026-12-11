@@ -77,6 +77,12 @@ class Patch:
         if a[0]=='sprintf':
             if inl==1: st['o']=first(v); return
             E(0,'text '+str(v)+str(st.get('o',0))); return
+        if t=='thispatcher':
+            a_=str(v).split()
+            if a_[:2]==['script','sendbox'] and a_[3]=='presentation_rect':
+                k,=[k for k,bb in s.B.items() if bb.get('varname')==a_[2]]
+                s.B[k]['presentation_rect']=[float(z) for z in a_[4:8]]
+            return
         if t=='cpuclock': E(0,float(s.now)); return
         if a[0]=='f':
             if inl==1: st['v']=first(v); return
