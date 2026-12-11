@@ -11,7 +11,7 @@ class Patch:
             pl=l['patchline']; s.out.setdefault(tuple(pl['source']),[]).append(tuple(pl['destination']))
         for k,v in s.out.items():  # Max: right-to-left (then bottom-to-top) fan-out order
             v.sort(key=lambda t:(-s.B[t[0]]['patching_rect'][0],-s.B[t[0]]['patching_rect'][1]))
-        s.echo=False; s.st={k:{} for k in s.B}; s.midi=[]
+        s.now=0; s.echo=False; s.st={k:{} for k in s.B}; s.midi=[]
         for k,b in s.B.items():
             if b.get('text')=='coll' and 'coll_data' in b:
                 s.st[k]['c']={x['key']:x['value'] for x in b['coll_data']['data']}
@@ -35,11 +35,16 @@ class Patch:
             return
         if mc in('toggle','comment') or t.startswith(('append','spray','midiout')): return
         if mc=='live.numbox' or mc=='number':
+            if isinstance(v,str) and v!='bang':
+                a_=v.split(); st[a_[0]]=a_[1:]; return
+            if v=='bang': E(0,st.get('v',0)); return
             v=first(v); st['v']=v; E(0,v); return
         if mc in('live.text','live.toggle','live.menu'): st['v']=first(v); E(0,first(v)); return
         if mc=='message':
             if inl==0:
-                if not re.fullmatch(r'[-\d\s,]+',t): E(0,t); return
+                if not re.fullmatch(r'[-\d\s,]+',t):
+                    for part in t.split(','): E(0,part.strip())
+                    return
                 for part in t.split(','):
                     nums=[int(x) for x in part.split()]
                     if nums: E(0,nums if len(nums)>1 else nums[0])
@@ -61,15 +66,21 @@ class Patch:
             return
         if a[0]=='sel':
             if inl==0:
-                x=first(v); E(0,'bang') if x==int(a[1]) else E(1,x)
+                x=first(v); ks=[int(z) for z in a[1:]]
+                E(ks.index(x),'bang') if x in ks else E(len(ks),x)
             return
+        if t=='cpuclock': E(0,float(s.now)); return
+        if a[0]=='f':
+            if inl==1: st['v']=first(v); return
+            if v!='bang': st['v']=v
+            E(0,st.get('v',0.0)); return
         if a[0]=='split':
             lo,hi=int(a[1]),int(a[2]); v=first(v); E(0 if lo<=v<=hi else 1,v); return
         if a[0]=='expr':
             ex=t[5:]
             if inl>0: st[inl]=first(v); return
             st[0]=first(v)
-            ex=re.sub(r'\$i(\d)',lambda m:str(st.get(int(m.group(1))-1,0)),ex).replace('&&',' and ').replace('||',' or ')
+            ex=re.sub(r'\$[if](\d)',lambda m:str(st.get(int(m.group(1))-1,0)),ex).replace('&&',' and ').replace('||',' or ')
             E(0,int(eval(ex))); return
         if a[0] in '+-%/>':
             if 'arg' not in st: st['arg']=int(a[1]) if len(a)>1 else 0
@@ -152,8 +163,12 @@ if __name__=='__main__':
             btn={b['text']:k for k,b in P.B.items() if b['maxclass']=='textbutton'}
             try:
                 out=[]
+                dbl='cpuclock' in [b.get('text') for b in P.B.values()]
                 for n in ['G','D#','B','B','C']:
-                    P.recv(btn[n],0,'click'); r=P.st['obj-130'].get('v')
+                    P.now+=1000; P.midi.clear(); P.recv(btn[n],0,'click')
+                    if dbl: P.now+=200; P.recv(btn[n],0,'click')
+                    assert not P.midi, 'click sent MIDI'
+                    r=P.st['obj-130'].get('v')
                     out.append(f"{n}->Root {names[r]} lit {[x for x in names if P.st[btn[x]].get('on')]}")
-                print(' click notes', '(circle echoes)' if echo else '(circle silent)', '; '.join(out))
-            except RecursionError: print(' click notes', '(circle echoes)' if echo else '(circle silent)', 'INFINITE LOOP')
+                print(' double-click notes' if dbl else ' click notes', '(circle echoes)' if echo else '(circle silent)', '; '.join(out))
+            except RecursionError: print(' double-click notes' if dbl else ' click notes', '(circle echoes)' if echo else '(circle silent)', 'INFINITE LOOP')

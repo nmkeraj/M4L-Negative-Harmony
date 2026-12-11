@@ -29,10 +29,10 @@ voice leading stays smooth.
 
 | Control | What it does |
 |---|---|
-| **Root** | The key of the mirror. Pick it from the menu, or click any note on the circle. The root note's letter turns orange. |
+| **Root** | The key of the mirror. Pick it from the menu, or **double-click** a note on the circle. The root note's letter turns orange. |
 | **MIDI** (tick box) | Tick it, then play any note in any octave: that note becomes the Root, it is not played, and the box unticks itself. Releasing a note you were already holding doesn't count. |
 | **Translate to** (menu) | Which octave the mirrored note is played in. *Nearest Note* (default) keeps it within a fifth of the note you played, so parts stay in their register. *Higher Note* always puts it above the note you played. *Mirror* is an exact reflection across the axis (placed near E4): C major C4–E4–G4 becomes C minor C4–E♭4–G4, and rising lines fall. |
-| **In / Out** | Shows the last incoming note and the note sent out. |
+| **In / Out** | The last note coming in and the note sent out. Each window is coloured like the key it shows: white for white keys, black for black keys. **Single-click** a note on the circle to preview it: In shows that note (octave 3) and Out shows what it becomes, without sending any MIDI. |
 
 ### The circle
 
