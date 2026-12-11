@@ -31,7 +31,7 @@ voice leading stays smooth.
 |---|---|
 | **Root** | The key of the mirror. Pick it from the menu, or click any note on the circle. The root note's letter turns orange. |
 | **MIDI** (tick box) | Tick it, then play any note in any octave: that note becomes the Root, it is not played, and the box unticks itself. Releasing a note you were already holding doesn't count. |
-| **Translate to: Higher Note / Nearest Note** | Where the mirrored note lands. *Nearest Note* keeps it within about a fifth of the original. *Higher Note* always puts it at or above the original. |
+| **Translate to** (menu) | Which octave the mirrored note is played in. *Nearest Note* (default) keeps it within a fifth of the note you played, so parts stay in their register. *Higher Note* always puts it above the note you played. *Mirror* is an exact reflection across the axis (placed near E4): C major C4–E4–G4 becomes C minor C4–E♭4–G4, and rising lines fall. |
 | **In / Out** | Shows the last incoming note and the note sent out. |
 
 ### The circle
@@ -45,7 +45,8 @@ A blue light shows the note coming in, and the orange light shows the note going
 
 `midiin → midiparse →` the note minus (Root + 6) is looked up in a `coll` table. The
 table gives two shifts for each note: one for *Nearest*, one for *Higher*. The chosen
-shift is added to the note, and the result is folded by an octave if it would fall
+shift is added to the note (in *Mirror* mode the note is instead reflected across the
+axis directly), and the result is folded by an octave if it would fall
 outside 0–127. The device remembers which note each key sent, so a note-off always
 stops the note that was actually played, even if you change the Root while holding
 notes. The result goes `→ midiformat → midiout`. Velocity and all non-note MIDI

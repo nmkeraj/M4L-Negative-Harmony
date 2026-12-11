@@ -36,7 +36,7 @@ class Patch:
         if mc in('toggle','comment') or t.startswith(('append','spray','midiout')): return
         if mc=='live.numbox' or mc=='number':
             v=first(v); st['v']=v; E(0,v); return
-        if mc in('live.text','live.toggle'): st['v']=first(v); E(0,first(v)); return
+        if mc in('live.text','live.toggle','live.menu'): st['v']=first(v); E(0,first(v)); return
         if mc=='message':
             if inl==0:
                 if not re.fullmatch(r'[-\d\s,]+',t): E(0,t); return
@@ -128,7 +128,17 @@ if __name__=='__main__':
             P.recv('obj-4',0,1); r=P.note(7,100); r2=P.note(7,0)
             print(' NoteCtrl ON, note 7:',r,r2,'-> root',P.st['obj-130'].get('v'))
             P.recv('obj-4',0,0); P.setroot(0)
-        for mode in (0,1):
+        if P.B['obj-23']['maxclass']=='live.menu':
+            P.recv('obj-23',0,2); P.setroot(0)
+            ch=[P.note(n,100)[0][0] for n in (60,64,67)]; [P.note(n,0) for n in (60,64,67)]
+            nm=lambda n: names[n%12]+str(n//12-1)
+            print(' Mirror, C major C4-E4-G4 ->',[nm(x) for x in ch])
+            mel=[P.note(n,100)[0][0] for n in (60,62,64,65,67)]; [P.note(n,0) for n in (60,62,64,65,67)]
+            print(' Mirror, rising C4 D4 E4 F4 G4 ->',[nm(x) for x in mel])
+            P.setroot(7); ch=[P.note(n,100)[0][0] for n in (55,59,62)]; [P.note(n,0) for n in (55,59,62)]
+            print(' Mirror, root G, G major G3-B3-D4 ->',[nm(x) for x in ch])
+            P.recv('obj-23',0,1)
+        for mode in ((0,1,2) if P.B['obj-23']['maxclass']=='live.menu' else (0,1)):
             P.recv('obj-23',0,mode); bad=[]
             for root in range(12):
                 P.setroot(root)
