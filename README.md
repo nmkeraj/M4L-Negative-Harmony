@@ -1,5 +1,9 @@
 # Negative Harmony Mod
 
+![Negative Harmony Mod device with Root set to C](docs/device.png)
+
+*Preview of the device with Root set to C, drawn from the device file.*
+
 A Max for Live MIDI effect for Ableton Live that turns every incoming note into its
 **negative harmony** mirror, live, as you play.
 
