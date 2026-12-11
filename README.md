@@ -26,7 +26,7 @@ voice leading stays smooth.
 | Control | What it does |
 |---|---|
 | **Root** | The key of the mirror. Pick it from the menu or click a note on the circle. |
-| **NoteCtrl OFF / ON** | When **ON**, playing one of the lowest 12 MIDI notes (C-2 to B-2) sets the Root, so you can change key from a clip or keyboard. |
+| **NoteCtrl OFF / ON** | When **ON**, playing one of the lowest 12 MIDI notes (C-2 to B-2) sets the Root, so you can change key from a clip or keyboard. Those notes are used only to set the Root and are not played. |
 | **Translate to: Higher Note / Nearest Note** | Where the mirrored note lands. *Nearest Note* keeps it within about a fifth of the original. *Higher Note* always puts it at or above the original. |
 | **In / Out** | Shows the last incoming note and the note sent out. |
 
@@ -40,8 +40,11 @@ A blue light shows the note coming in, and the orange light shows the note going
 
 `midiin → midiparse →` the note minus (Root + 6) is looked up in a `coll` table. The
 table gives two shifts for each note: one for *Nearest*, one for *Higher*. The chosen
-shift is added to the note, and the result goes `→ midiformat → midiout`. Velocity
-and all non-note MIDI pass through unchanged.
+shift is added to the note, and the result is folded by an octave if it would fall
+outside 0–127. The device remembers which note each key sent, so a note-off always
+stops the note that was actually played, even if you change the Root while holding
+notes. The result goes `→ midiformat → midiout`. Velocity and all non-note MIDI
+pass through unchanged.
 
 ## Repository
 
@@ -55,6 +58,8 @@ and all non-note MIDI pass through unchanged.
   ```
 
   The angle is in degrees, clockwise. Requires Python 3 with Pillow.
+- `tools/simulate.py`: runs note events through the patch's wiring and prints what
+  comes out, so you can check the logic without opening Max.
 
 ## Further reading
 
