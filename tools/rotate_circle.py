@@ -46,7 +46,7 @@ for m in list(pat.finditer(js)):
     nb=boxes[hits[0]]['presentation_rect']
     if nb!=vals:
         assert newtxt.count(m.group())==1
-        newtxt=newtxt.replace(m.group(),'"presentation_rect" : [ '+', '.join(repr(float(x)) for x in nb)+' ]')
+        newtxt=newtxt.replace(m.group(),'"presentation_rect": [ '+', '.join(repr(float(x)) for x in nb)+' ]')
 newjs=newtxt.encode('utf-8')+b'\0'
 assert json.loads(newtxt)==p
 blobs[0]=newjs
