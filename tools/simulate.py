@@ -36,7 +36,7 @@ class Patch:
         if mc in('toggle','comment') or t.startswith(('append','spray','midiout')): return
         if mc=='live.numbox' or mc=='number':
             v=first(v); st['v']=v; E(0,v); return
-        if mc=='live.text': st['v']=v; E(0,v); return
+        if mc in('live.text','live.toggle'): st['v']=first(v); E(0,first(v)); return
         if mc=='message':
             if inl==0:
                 if not re.fullmatch(r'[-\d\s,]+',t): E(0,t); return
@@ -58,6 +58,10 @@ class Patch:
         if a[0]=='gate':
             if inl==0: st['c']=first(v)
             elif st.get('c',0)>0: E(st['c']-1,v)
+            return
+        if a[0]=='sel':
+            if inl==0:
+                x=first(v); E(0,'bang') if x==int(a[1]) else E(1,x)
             return
         if a[0]=='split':
             lo,hi=int(a[1]),int(a[2]); v=first(v); E(0 if lo<=v<=hi else 1,v); return
@@ -87,6 +91,7 @@ class Patch:
             E(0,st.get('v',0)); return
         if a[0]=='coll':
             c=st.setdefault('c',{})
+            if isinstance(v,str) and v.startswith('remove '): c.pop(int(v.split()[1]),None); return
             if isinstance(v,list): c[v[0]]=v[1:]
             elif v in c: E(0,c[v] if len(c[v])>1 else c[v][0])
             return
@@ -109,11 +114,20 @@ if __name__=='__main__':
         print(' mirror in C:',[names[o[0][0]%12] for o in [P.note(n,100) for n in range(60,72)]]); [P.note(n,0) for n in range(60,72)]
         on=P.note(64,100); P.setroot(2); off=P.note(64,0); P.setroot(0)
         print(' hold E4, change root to D, release:',on,off)
-        P.recv('obj-4',0,1); r=P.note(7,100); r2=P.note(7,0)
-        print(' NoteCtrl ON, note 7:',r,r2,'-> root',P.st['obj-130'].get('v'))
-        r=P.note(67,100); P.note(67,0); print(' NoteCtrl ON, normal note 67 ->',r)
-        P.recv('obj-4',0,0); P.setroot(0)
-        r=P.note(7,100); P.note(7,0); print(' NoteCtrl OFF, note 7 ->',r)
+        if P.B['obj-4']['maxclass']=='live.toggle':
+            P.setroot(0); P.recv('obj-4',0,1)
+            a=P.note(67,100); b_=P.note(67,0)
+            print(' MIDI Root: tick, play G4 ->',a,b_,'Root',names[P.st['obj-130']['v']],'ticked',P.st['obj-4']['v'])
+            c=P.note(67,100); P.note(67,0); print('   next G4 is mirrored ->',c)
+            P.setroot(0); h=P.note(60,100); P.recv('obj-4',0,1); r_=P.note(60,0)
+            print(' holding C4, tick, release C4 ->',h,r_,'Root still',names[P.st['obj-130']['v']],'still ticked',P.st['obj-4']['v'])
+            P.note(30,100); P.note(30,0); print('   then F#1 sets Root ->',names[P.st['obj-130']['v']],'ticked',P.st['obj-4']['v'])
+            P.recv('obj-4',0,0); P.setroot(0)
+            r=P.note(7,100); P.note(7,0); print(' unticked, low note 7 is mirrored ->',r)
+        else:
+            P.recv('obj-4',0,1); r=P.note(7,100); r2=P.note(7,0)
+            print(' NoteCtrl ON, note 7:',r,r2,'-> root',P.st['obj-130'].get('v'))
+            P.recv('obj-4',0,0); P.setroot(0)
         for mode in (0,1):
             P.recv('obj-23',0,mode); bad=[]
             for root in range(12):
