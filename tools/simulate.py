@@ -1,6 +1,6 @@
 """Rough simulator of the device's message flow, for checking the patch logic without Max.
-Usage: python3 tools/simulate.py "Negative Harmony Mod.amxd"
-Assumes pictctrl does not echo ints it receives, and Max's right-to-left fan-out order."""
+Usage: python3 tools/simulate.py "Negative Harmony Mod.amxd" [more.amxd ...]
+Assumes Max's right-to-left fan-out order. "circle echoes" = pictctrl outputs ints it receives."""
 import json,re,sys
 class Patch:
     def __init__(s,F):
@@ -11,7 +11,7 @@ class Patch:
             pl=l['patchline']; s.out.setdefault(tuple(pl['source']),[]).append(tuple(pl['destination']))
         for k,v in s.out.items():  # Max: right-to-left (then bottom-to-top) fan-out order
             v.sort(key=lambda t:(-s.B[t[0]]['patching_rect'][0],-s.B[t[0]]['patching_rect'][1]))
-        s.st={k:{} for k in s.B}; s.midi=[]
+        s.echo=False; s.st={k:{} for k in s.B}; s.midi=[]
         for k,b in s.B.items():
             if b.get('text')=='coll' and 'coll_data' in b:
                 s.st[k]['c']={x['key']:x['value'] for x in b['coll_data']['data']}
@@ -22,12 +22,24 @@ class Patch:
         E=lambda n,x: s.emit(o,n,x)
         first=lambda x: x[0] if isinstance(x,list) else x
         if o=='obj-35': s.midi.append(tuple(v)); return
-        if mc in('toggle','pictctrl','textbutton','comment') or t.startswith(('append','spray','midiout')): return
+        if mc=='textbutton':
+            if isinstance(v,str) and v.startswith('set '): st['on']=int(v.split()[1]); return
+            if v=='click':
+                if b.get('mode')==1: st['on']=1-st.get('on',0)
+                E(0,b['text'])
+            return
+        if mc=='pictctrl':
+            if isinstance(v,str) and v.startswith('set '): st['frame']=int(v.split()[1]); return
+            st['frame']=first(v)
+            if s.echo: E(0,first(v)*b.get('multiplier',1))
+            return
+        if mc in('toggle','comment') or t.startswith(('append','spray','midiout')): return
         if mc=='live.numbox' or mc=='number':
             v=first(v); st['v']=v; E(0,v); return
         if mc=='live.text': st['v']=v; E(0,v); return
         if mc=='message':
             if inl==0:
+                if not re.fullmatch(r'[-\d\s,]+',t): E(0,t); return
                 for part in t.split(','):
                     nums=[int(x) for x in part.split()]
                     if nums: E(0,nums if len(nums)>1 else nums[0])
@@ -57,6 +69,7 @@ class Patch:
             E(0,int(eval(ex))); return
         if a[0] in '+-%/>':
             if 'arg' not in st: st['arg']=int(a[1]) if len(a)>1 else 0
+            if v=='bang': return
             if inl==1: st['arg']=first(v); return
             x=first(v); y=st['arg']
             r={'+':lambda:x+y,'-':lambda:x-y,'%':lambda:x%y if y else 0,'/':lambda:int(x/y) if y else 0,'>':lambda:int(x>y)}[a[0]]()
@@ -66,6 +79,7 @@ class Patch:
             st['v'][inl]=first(v)
             if inl==0: E(0,list(st['v']))
             return
+        if a[0]=='prepend': E(0,' '.join(a[1:]+[str(first(v))])); return
         if t=='zl rev': E(0,list(reversed(v))); return
         if a[0]=='i':
             if inl==1: st['v']=first(v); return
@@ -109,3 +123,13 @@ if __name__=='__main__':
                     ok=o and f and 0<=o[0][0]<=127 and f[0][0]==o[0][0] and (o[0][0]+n-2*root-7)%12==0 if True else 0
                     if not ok: bad.append((root,n,o,f))
             print(' mode',mode,'bad (root,note) over all 12 roots x 128 notes:',len(bad),bad[:3])
+        for echo in (False,True):
+            P=Patch(F); P.echo=echo
+            btn={b['text']:k for k,b in P.B.items() if b['maxclass']=='textbutton'}
+            try:
+                out=[]
+                for n in ['G','D#','B','B','C']:
+                    P.recv(btn[n],0,'click'); r=P.st['obj-130'].get('v')
+                    out.append(f"{n}->Root {names[r]} lit {[x for x in names if P.st[btn[x]].get('on')]}")
+                print(' click notes', '(circle echoes)' if echo else '(circle silent)', '; '.join(out))
+            except RecursionError: print(' click notes', '(circle echoes)' if echo else '(circle silent)', 'INFINITE LOOP')

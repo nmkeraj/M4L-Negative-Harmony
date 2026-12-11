@@ -25,7 +25,7 @@ voice leading stays smooth.
 
 | Control | What it does |
 |---|---|
-| **Root** | The key of the mirror. Pick it from the menu or click a note on the circle. |
+| **Root** | The key of the mirror. Pick it from the menu, or click any note on the circle. The root note is highlighted in yellow. |
 | **NoteCtrl OFF / ON** | When **ON**, playing one of the lowest 12 MIDI notes (C-2 to B-2) sets the Root, so you can change key from a clip or keyboard. Those notes are used only to set the Root and are not played. |
 | **Translate to: Higher Note / Nearest Note** | Where the mirrored note lands. *Nearest Note* keeps it within about a fifth of the original. *Higher Note* always puts it at or above the original. |
 | **In / Out** | Shows the last incoming note and the note sent out. |
