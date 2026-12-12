@@ -1,6 +1,6 @@
-# Negative Harmony Mod
+# Negative Harmony
 
-![Negative Harmony Mod device with Root set to C](docs/device.png)
+![Negative Harmony device with Root set to C](docs/device-duo.png)
 
 *Preview of the device with Root set to C, drawn from the device file.*
 
@@ -21,17 +21,19 @@ voice leading stays smooth.
 
 ## Three versions
 
-| `Negative Harmony Mod.amxd` | `Negative Harmony Mod Co5.amxd` |
-|---|---|
-| ![Chromatic circle](docs/device.png) | ![Circle of fifths](docs/device-co5.png) |
-| Notes in chromatic order: C, C#, D, … | Notes as a circle of fifths: C, G, D, A, E, B, F#, C#, G#, D#, A#, F |
-
-**`Negative Harmony Mod Duo.amxd`** has both layouts in one device: the **Chrom / 5ths**
+**`Negative Harmony.amxd`** has both layouts in one device: the **Chrom / 5ths**
 button at the top left flips the circle between them. The button shows the layout a click
 switches *to*: *Chrom* while you see the circle of fifths (the default), *5ths* while you see
 the chromatic circle. The choice is saved with your Live set.
 
-![Duo device](docs/device-duo.png)
+![Negative Harmony](docs/device-duo.png)
+
+If you only want one layout, there are two single-layout versions:
+
+| `Negative Harmony Chromatic.amxd` | `Negative Harmony 5ths.amxd` |
+|---|---|
+| ![Chromatic circle](docs/device.png) | ![Circle of fifths](docs/device-co5.png) |
+| Notes in chromatic order: C, C#, D, … | Notes as a circle of fifths: C, G, D, A, E, B, F#, C#, G#, D#, A#, F |
 
 All three do exactly the same thing to your MIDI and have the same controls; only the
 circle is laid out differently. In the circle of fifths, the mirror axis runs between
@@ -40,8 +42,8 @@ is its reflection across that line.
 
 ## Installation
 
-1. Download `Negative Harmony Mod Duo.amxd` (both layouts, switchable), or one of the single-layout
-   versions: `Negative Harmony Mod.amxd` (chromatic) or `Negative Harmony Mod Co5.amxd` (circle of fifths).
+1. Download `Negative Harmony.amxd` (both layouts, switchable), or one of the single-layout
+   versions: `Negative Harmony Chromatic.amxd` or `Negative Harmony 5ths.amxd` (circle of fifths).
 2. Drag it onto a MIDI track in Ableton Live, before the instrument.
 3. Requires Live with Max for Live. It was last saved with Max 9.1.
 
@@ -76,13 +78,13 @@ pass through unchanged.
 
 ## Repository
 
-- `Negative Harmony Mod.amxd`: the device.
+- `Negative Harmony.amxd`, `Negative Harmony 5ths.amxd`, `Negative Harmony Chromatic.amxd`: the devices.
 - `tools/rotate_circle.py`: turns the note circle by a given angle by editing the
   `.amxd` file directly. It moves the buttons and lights and turns every frame of
   the line image, so they stay aligned. Example:
 
   ```sh
-  python3 tools/rotate_circle.py "Negative Harmony Mod.amxd" out.amxd 30
+  python3 tools/rotate_circle.py "Negative Harmony Chromatic.amxd" out.amxd 30
   ```
 
   The angle is in degrees, clockwise. Requires Python 3 with Pillow.
