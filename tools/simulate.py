@@ -138,7 +138,7 @@ def mk(F):
     """Patch with the load-time outputs Live gives: each live.tab sends its initial value."""
     P=Patch(F)
     for k,b in P.B.items():
-        if b['maxclass']=='live.tab':
+        if b['maxclass']=='live.tab' or b.get('varname') in ('Circle layout','Note names'):
             P.recv(k,0,b['saved_attribute_attributes']['valueof'].get('parameter_initial',[0])[0])
     return P
 
