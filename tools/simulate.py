@@ -195,11 +195,13 @@ if __name__=='__main__':
             print(' mode',mode,'bad (root,note) over all 12 roots x 128 notes:',len(bad),bad[:3])
         info=[k for k,b in P.B.items() if b.get('varname')=='Info']
         if info:
-            P=mk(F); tips={k:b['hint'] for k,b in P.B.items() if b.get('hint') and k!=info[0]}
+            P=mk(F); tips={k:b['annotation'] for k,b in P.B.items() if b.get('annotation') and k!=info[0]}
+            init=P.B[info[0]]['saved_attribute_attributes']['valueof']['parameter_initial'][0]
+            shown0=[k for k in tips if P.B[k].get('hint')]
+            P.recv(info[0],0,1); wrong=[k for k in tips if P.B[k].get('hint')!=tips[k]]
             P.recv(info[0],0,0); off=[k for k in tips if P.B[k]['hint']]
-            P.recv(info[0],0,1); wrong=[k for k in tips if P.B[k]['hint']!=tips[k]]
             P.setroot(0); P.recv('obj-23',0,1); o=P.note(64,100); P.note(64,0)
-            print(' Info: %d tips; off leaves %d; on restores all: %s; Info tip stays: %s; notes still work: %s'%(len(tips),len(off),not wrong,bool(P.B[info[0]]['hint']),o==[(63,100)]))
+            print(' Info: default %s, tips shown at load %d; on shows all %d: %s; off leaves %d; Info tip stays: %s; notes still work: %s'%(['off','on'][init],len(shown0),len(tips),not wrong,len(off),bool(P.B[info[0]]['hint']),o==[(63,100)]))
         for echo in (False,True):
             P=mk(F); P.echo=echo
             btn={b['text']:k for k,b in P.B.items() if b['maxclass']=='textbutton'}
