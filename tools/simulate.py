@@ -1,7 +1,7 @@
 """Rough simulator of the device's message flow, for checking the patch logic without Max.
 Usage: python3 tools/simulate.py "Negative Harmony Mod.amxd" [more.amxd ...]
 Assumes Max's right-to-left fan-out order. "circle echoes" = pictctrl outputs ints it receives."""
-import json,re,sys
+import shlex, json,re,sys
 class Patch:
     def __init__(s,F):
         d=open(F,'rb').read(); p,_=json.JSONDecoder().raw_decode(d[48:].decode('utf-8','replace'))
@@ -87,6 +87,10 @@ class Patch:
             E(0,'text '+str(v)+str(st.get('o',0))); return
         if t=='thispatcher':
             a_=str(v).split()
+            q=shlex.split(str(v))
+            if q[:2]==['script','sendbox'] and q[3]=='hint':
+                k,=[k for k,bb in s.B.items() if bb.get('varname')==q[2]]
+                assert len(q)==5; s.B[k]['hint']=q[4]; return
             if a_[:2]==['script','sendbox'] and a_[3]=='presentation_rect':
                 k,=[k for k,bb in s.B.items() if bb.get('varname')==a_[2]]
                 s.B[k]['presentation_rect']=[float(z) for z in a_[4:8]]
@@ -189,6 +193,13 @@ if __name__=='__main__':
                     ok=o and f and 0<=o[0][0]<=127 and f[0][0]==o[0][0] and (o[0][0]+n-2*root-7)%12==0 if True else 0
                     if not ok: bad.append((root,n,o,f))
             print(' mode',mode,'bad (root,note) over all 12 roots x 128 notes:',len(bad),bad[:3])
+        info=[k for k,b in P.B.items() if b.get('varname')=='Info']
+        if info:
+            P=mk(F); tips={k:b['hint'] for k,b in P.B.items() if b.get('hint') and k!=info[0]}
+            P.recv(info[0],0,0); off=[k for k in tips if P.B[k]['hint']]
+            P.recv(info[0],0,1); wrong=[k for k in tips if P.B[k]['hint']!=tips[k]]
+            P.setroot(0); P.recv('obj-23',0,1); o=P.note(64,100); P.note(64,0)
+            print(' Info: %d tips; off leaves %d; on restores all: %s; Info tip stays: %s; notes still work: %s'%(len(tips),len(off),not wrong,bool(P.B[info[0]]['hint']),o==[(63,100)]))
         for echo in (False,True):
             P=mk(F); P.echo=echo
             btn={b['text']:k for k,b in P.B.items() if b['maxclass']=='textbutton'}

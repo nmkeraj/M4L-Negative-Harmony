@@ -54,6 +54,7 @@ is its reflection across that line.
 | **Translate to** (menu) | Which octave the mirrored note is played in. *Nearest Note* (default) keeps it within a fifth of the note you played, so parts stay in their register. *Higher Note* always puts it above the note you played. *Mirror* is an exact reflection across the axis (placed near E4): C major C4–E4–G4 becomes C minor C4–E♭4–G4, and rising lines fall. |
 | **♭ / #** (button, top) | Shows what a click switches *to*: *♭* while notes are named with sharps (the default), *#* while they use flats. Black-key notes appear as sharps (C#, D#, …) or flats (Db, Eb, …) everywhere: on the circle, in the Root box and in the In/Out windows. Names only; the sound doesn't change. |
 | **In / Out** | The last note coming in and the note sent out. Each window is coloured like the key it shows: white for white keys, black for black keys. **Single-click** a note on the circle to preview it: In shows that note (octave 3) and Out shows what it becomes, without sending any MIDI. |
+| **Info** (tick box, top right) | Turns the pop-up tips on (the default) or off when you hover over the controls. Its own tip always stays. Live's Info View (the ? button in Live) is separate and keeps working either way. |
 
 ### The circle
 
