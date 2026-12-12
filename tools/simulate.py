@@ -1,5 +1,5 @@
 """Rough simulator of the device's message flow, for checking the patch logic without Max.
-Usage: python3 tools/simulate.py "Negative Harmony Mod.amxd" [more.amxd ...]
+Usage: python3 tools/simulate.py "Negative Harmony.amxd" [more.amxd ...]
 Assumes Max's right-to-left fan-out order. "circle echoes" = pictctrl outputs ints it receives."""
 import shlex, json,re,sys
 class Patch:
