@@ -26,9 +26,10 @@ voice leading stays smooth.
 | ![Chromatic circle](docs/device.png) | ![Circle of fifths](docs/device-co5.png) |
 | Notes in chromatic order: C, C#, D, … | Notes as a circle of fifths: C, G, D, A, E, B, F#, C#, G#, D#, A#, F |
 
-**`Negative Harmony Mod Duo.amxd`** has both layouts in one device: the **Co5 | Chrom**
-switch at the top flips the circle between them (Co5 is the default, and the choice
-is saved with your Live set).
+**`Negative Harmony Mod Duo.amxd`** has both layouts in one device: the **Chrom / 5ths**
+button at the top left flips the circle between them. The button shows the layout a click
+switches *to*: *Chrom* while you see the circle of fifths (the default), *5ths* while you see
+the chromatic circle. The choice is saved with your Live set.
 
 ![Duo device](docs/device-duo.png)
 
@@ -51,7 +52,7 @@ is its reflection across that line.
 | **Root** | The key of the mirror. Pick it from the menu, or **double-click** a note on the circle. The root note's letter turns orange. |
 | **MIDI** (tick box) | Tick it, then play any note in any octave: that note becomes the Root, it is not played, and the box unticks itself. Releasing a note you were already holding doesn't count. |
 | **Translate to** (menu) | Which octave the mirrored note is played in. *Nearest Note* (default) keeps it within a fifth of the note you played, so parts stay in their register. *Higher Note* always puts it above the note you played. *Mirror* is an exact reflection across the axis (placed near E4): C major C4–E4–G4 becomes C minor C4–E♭4–G4, and rising lines fall. |
-| **# / ♭** | Shows black-key notes as sharps (C#, D#, …) or flats (Db, Eb, …) everywhere: on the circle, in the Root box and in the In/Out windows. Names only; the sound doesn't change. |
+| **♭ / #** (button, top) | Shows what a click switches *to*: *♭* while notes are named with sharps (the default), *#* while they use flats. Black-key notes appear as sharps (C#, D#, …) or flats (Db, Eb, …) everywhere: on the circle, in the Root box and in the In/Out windows. Names only; the sound doesn't change. |
 | **In / Out** | The last note coming in and the note sent out. Each window is coloured like the key it shows: white for white keys, black for black keys. **Single-click** a note on the circle to preview it: In shows that note (octave 3) and Out shows what it becomes, without sending any MIDI. |
 
 ### The circle

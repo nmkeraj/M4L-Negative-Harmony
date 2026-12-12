@@ -35,7 +35,14 @@ class Patch:
             st['frame']=first(v)
             if s.echo: E(0,first(v)*b.get('multiplier',1))
             return
-        if mc in('toggle','comment') or t.startswith(('append','spray','midiout')): return
+        if t.startswith('spray'):
+            if isinstance(v,list): E(v[0],v[1])
+            return
+        if mc=='toggle':
+            if v=='bang': st['v']=1-st.get('v',0)
+            else: st['v']=1 if first(v) else 0
+            E(0,st['v']); return
+        if mc=='comment' or t.startswith(('append','midiout')): return
         if mc=='live.numbox' or mc=='number':
             if isinstance(v,str) and v!='bang':
                 a_=v.split(); st[a_[0]]=a_[1:]; return
@@ -76,6 +83,7 @@ class Patch:
             E(0,st['l'][first(v)]); return
         if a[0]=='sprintf':
             if inl==1: st['o']=first(v); return
+            if a[1]=='symout': E(0,str(v)+str(st.get('o',0))); return
             E(0,'text '+str(v)+str(st.get('o',0))); return
         if t=='thispatcher':
             a_=str(v).split()
@@ -130,7 +138,7 @@ def mk(F):
     """Patch with the load-time outputs Live gives: each live.tab sends its initial value."""
     P=Patch(F)
     for k,b in P.B.items():
-        if b['maxclass']=='live.tab':
+        if b['maxclass']=='live.tab' or b.get('varname') in ('Circle layout','Note names'):
             P.recv(k,0,b['saved_attribute_attributes']['valueof'].get('parameter_initial',[0])[0])
     return P
 
