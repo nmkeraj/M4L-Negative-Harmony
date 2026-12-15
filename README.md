@@ -60,7 +60,10 @@ is its reflection across that line.
 
 ### The circle
 
-The 12 notes are laid out in chromatic order, with C at the top. The white line is the
+The 12 notes sit around a circle with C at the top. In `Negative Harmony.amxd` they go
+round the circle of fifths (C, G, D, A, …) by default, or in chromatic order (C, C#, D, …)
+after a click on **Chrom**. `Negative Harmony 5ths.amxd` always shows the circle of fifths and
+`Negative Harmony Chromatic.amxd` always shows chromatic order. The white line is the
 mirror axis, and the curves connect each note to its mirror across it. Both turn when
 you change the Root.
 A blue light shows the note coming in, and the orange light shows the note going out.
@@ -78,7 +81,11 @@ pass through unchanged.
 
 ## Repository
 
-- `Negative Harmony.amxd`, `Negative Harmony 5ths.amxd`, `Negative Harmony Chromatic.amxd`: the devices.
+- `Negative Harmony.amxd`: the device, with both layouts (circle of fifths by default,
+  chromatic after a click on **Chrom**; the choice is saved with the Live set).
+- `Negative Harmony 5ths.amxd`: the same device, always a circle of fifths.
+- `Negative Harmony Chromatic.amxd`: the same device, always in chromatic order.
+- `docs/`: the preview pictures of the three devices.
 - `tools/rotate_circle.py`: turns the note circle by a given angle by editing the
   `.amxd` file directly. It moves the buttons and lights and turns every frame of
   the line image, so they stay aligned. Example:
@@ -89,7 +96,8 @@ pass through unchanged.
 
   The angle is in degrees, clockwise. Requires Python 3 with Pillow.
 - `tools/simulate.py`: runs note events through the patch's wiring and prints what
-  comes out, so you can check the logic without opening Max.
+  comes out, so you can check the logic without opening Max. It takes one or more
+  devices, for example `python3 tools/simulate.py *.amxd` to check all three.
 
 ## Further reading
 
