@@ -185,6 +185,41 @@ int main (int argc, char** argv)
                "mode: A Phrygian plays like A Major, is saved, and the scales are right");
     }
 
+    // Mouse: a single click on a note previews it, a double-click makes it the Root (both layouts, any window size)
+    {
+        NegativeHarmonyProcessor m;
+        m.prepareToPlay (44100.0, 64);
+        std::unique_ptr<juce::AudioProcessorEditor> ed (m.createEditor());
+        auto src = juce::Desktop::getInstance().getMainMouseSource();
+        int bad = 0, tried = 0;
+        for (int scale = 1; scale <= 3; ++scale)
+            for (int layout = 0; layout < 2; ++layout)
+            {
+                m.setParam (NegativeHarmonyProcessor::layoutID, (float) layout);
+                ed->setSize ((int) NegativeHarmonyEditor::baseW * scale, (int) NegativeHarmonyEditor::baseH * scale);
+                for (int pc = 0; pc < 12; ++pc)
+                {
+                    const int start = (pc + 5) % 12;
+                    m.setParam (NegativeHarmonyProcessor::rootID, (float) start);
+                    const float a = juce::MathConstants<float>::twoPi * (float) nh::slotOf (pc, layout == 0) / 12.0f;
+                    const juce::Point<float> pos { (158.0f + 58.0f * std::sin (a)) * (float) scale, (85.4f - 58.0f * std::cos (a)) * (float) scale };
+                    const auto now = juce::Time::getCurrentTime();
+                    juce::MouseEvent click1 (src, pos, {}, 1.0f, 0, 0, 0, 0, ed.get(), ed.get(), now, pos, now, 1, false);
+                    juce::MouseEvent click2 (src, pos, {}, 1.0f, 0, 0, 0, 0, ed.get(), ed.get(), now, pos, now, 2, false);
+                    ed->mouseDown (click1); ed->mouseUp (click1);
+                    const bool previewed = m.lastIn.load() == 60 + pc && m.getRoot() == start;
+                    ed->mouseDown (click2); ed->mouseDoubleClick (click2); ed->mouseUp (click2);
+                    m.flushPendingToParameters();
+                    ++tried;
+                    if (! previewed || m.getRoot() != pc) ++bad;
+                }
+            }
+        std::printf ("      (%d double-clicks tried)\n", tried);
+        check (bad == 0, "mouse: click previews the note, double-click sets the Root, on all 12 notes, both layouts, sizes 1x-3x");
+        m.setParam (NegativeHarmonyProcessor::layoutID, 0.0f);
+        m.setParam (NegativeHarmonyProcessor::rootID, 0.0f);
+    }
+
     // Pictures of the window
     if (argc > 1)
     {
