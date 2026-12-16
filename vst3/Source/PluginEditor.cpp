@@ -27,8 +27,8 @@ const Colour axisColour  (0xffe05c00);
 // Layout, in the device's own coordinates (244 x 169)
 const R layoutBtn    { 5.0f, 4.0f, 32.0f, 15.0f };
 const R noteNamesBtn { 41.0f, 4.0f, 32.0f, 15.0f };
-const R rootBox      { 40.5f, 25.0f, 21.0f, 15.0f };
-const R keyModeBtn   { 63.5f, 25.0f, 19.5f, 15.0f };
+const R rootBox      { 40.5f, 25.0f, 32.5f, 15.0f };
+const R modeBox      { 7.9f, 146.0f, 65.4f, 15.0f };
 const R midiBox      { 40.5f, 44.0f, 15.0f, 15.0f };
 const R translateBox { 7.9f, 80.5f, 65.4f, 15.0f };
 const R inBox        { 37.0f, 104.0f, 36.0f, 15.0f };
@@ -105,7 +105,7 @@ void NegativeHarmonyEditor::timerCallback()
 {
     const auto counter = proc.displayCounter.load();
     const int hash = proc.getRoot() | proc.getMode() << 4 | (int) proc.isFifths() << 6 | (int) proc.useFlats() << 7
-                   | (int) proc.midiRootTicked() << 8 | (int) proc.infoOn() << 9 | (int) proc.isMinor() << 10;
+                   | (int) proc.midiRootTicked() << 8 | (int) proc.infoOn() << 9 | proc.getKeyMode() << 10;
     if (counter != lastCounter || hash != lastStateHash)
     {
         lastCounter = counter;
@@ -138,7 +138,7 @@ NegativeHarmonyEditor::Part NegativeHarmonyEditor::partAt (juce::Point<float> b,
     if (layoutBtn.contains (b))    return Part::layout;
     if (noteNamesBtn.contains (b)) return Part::noteNames;
     if (rootBox.contains (b))      return Part::root;
-    if (keyModeBtn.contains (b))   return Part::keyMode;
+    if (modeBox.contains (b))      return Part::keyMode;
     if (midiBox.contains (b))      return Part::midi;
     if (translateBox.contains (b)) return Part::translate;
     if (inBox.contains (b))        return Part::in;
@@ -168,14 +168,14 @@ juce::String NegativeHarmonyEditor::getTooltip()
     {
         case Part::layout:    return "Click to switch the circle between chromatic order and the circle of fifths. The button shows what a click switches to.";
         case Part::noteNames: return "Click to switch note names between sharps and flats. The button shows what a click switches to.";
-        case Part::root:      return "The key the music is mirrored in. Drag up or down, or double-click a note on the circle, or use MIDI to set it.";
-        case Part::keyMode:   return "Major or minor key. It changes which notes and chords are shown as the key, not the mirror. The button shows what a click switches to.";
+        case Part::root:      return "The key the music is mirrored in. Drag up or down, or double-click a note on the circle, or use MIDI to set it. Right-click for the Mode menu.";
+        case Part::keyMode:   return "The mode of the key on the Root (Lydian to Locrian). It changes which notes and chords are shown as the key, not the mirror. Right-click the circle or the Root box for the same menu.";
         case Part::midi:      return "Tick then play any note. That note becomes the Root (it is not played) and the box unticks itself.";
         case Part::translate: return "Where the mirrored note lands. Higher Note: always above the played note. Nearest Note: within a fifth of it. Mirror: an exact reflection across the axis so rising lines fall.";
         case Part::in:        return "The note you played or clicked.";
         case Part::out:       return "The note that comes out for it.";
         case Part::info:      return "Show or hide these pop-up tips.";
-        case Part::circle:    return "White wedges are the notes of the key (Root and Maj/min), with their chords inside. Blue: notes you play. Orange: notes that come out. The orange line is the mirror axis, and the lines in the middle join each note to its mirror partner. Click a note to preview it in In/Out. Double-click it to make it the Root.";
+        case Part::circle:    return "White wedges are the notes of the key (Root and Mode), with their chords inside. Blue: notes you play. Orange: notes that come out. The orange line is the mirror axis, and the lines in the middle join each note to its mirror partner. Click a note to preview it in In/Out. Double-click it to make it the Root. Right-click for the Mode menu.";
         case Part::none:      break;
     }
     return {};
@@ -227,9 +227,9 @@ void NegativeHarmonyEditor::paint (juce::Graphics& g)
     g.drawText ("Info", R (198.0f, 2.0f, 27.0f, 17.0f), juce::Justification::centredRight);
 
     // Root, MIDI, Translate to, Info
-    const bool minor = proc.isMinor();
-    drawBox (g, rootBox, inKey, ink, pretty (nh::noteName (root, flats)) + (minor ? "m" : ""), 9.0f, true);
-    drawBox (g, keyModeBtn, buttonBlue, ink, minor ? "Maj" : "min", 8.0f, true);
+    const int keyMode = proc.getKeyMode();
+    drawBox (g, rootBox, inKey, ink, pretty (nh::noteName (root, flats)), 9.0f, true);
+    drawBox (g, modeBox, inKey, ink, juce::String (nh::modeName (keyMode)) + juce::String (juce::CharPointer_UTF8 ("  \xe2\x96\xbe")), 8.5f, true);
     drawBox (g, midiBox, proc.midiRootTicked() ? ticked : inKey, ink, {}, 8.0f);
     drawBox (g, translateBox, inKey, ink, juce::String (translateNames[proc.getMode()]) + juce::String (juce::CharPointer_UTF8 ("  \xe2\x96\xbe")), 8.5f, true);
     drawBox (g, infoBox, proc.infoOn() ? ticked : inKey, ink, {}, 8.0f);
@@ -244,7 +244,7 @@ void NegativeHarmonyEditor::paint (juce::Graphics& g)
     // Band: which chords of the key are major, minor or diminished
     for (int pc = 0; pc < 12; ++pc)
     {
-        const int type = nh::chordType (pc - root, minor);
+        const int type = nh::chordType (pc - root, keyMode);
         if (type < 0) continue;
         const float a = slotAngle ((float) nh::slotOf (pc, fifths));
         juce::Path wedge;
@@ -258,18 +258,20 @@ void NegativeHarmonyEditor::paint (juce::Graphics& g)
     {
         g.setColour (ink);
         const float r = (bandInner + bandOuter) / 2.0f, s = 4.2f;
-        // Each label sits on the middle chord of its group (in a minor key: III, i and iiÂ°)
-        drawArcText (g, "MAJOR", r, slotAngle ((float) nh::slotOf (root + (minor ? 3 : 0), true)), s);
-        drawArcText (g, "MINOR", r, slotAngle ((float) nh::slotOf (root + (minor ? 0 : 9), true)), s);
-        drawArcText (g, "DIM", r, slotAngle ((float) nh::slotOf (root + (minor ? 2 : 11), true)), s);
+        // Each label sits on the middle chord of its group (for the major key with the same notes: I, vi and vii)
+        const int tonic = root + nh::relativeMajor (keyMode);
+        drawArcText (g, "MAJOR", r, slotAngle ((float) nh::slotOf (tonic, true)), s);
+        drawArcText (g, "MINOR", r, slotAngle ((float) nh::slotOf (tonic + 9, true)), s);
+        drawArcText (g, "DIM", r, slotAngle ((float) nh::slotOf (tonic + 11, true)), s);
     }
 
     // Note wedges and numeral wedges
     for (int pc = 0; pc < 12; ++pc)
     {
         const float a = slotAngle ((float) nh::slotOf (pc, fifths));
-        const char* deg = nh::numeral (pc - root, minor);
-        Colour fill = deg != nullptr ? inKey : outOfKey;
+        const std::string deg = nh::numeral (pc - root, keyMode);
+        const bool member = ! deg.empty();
+        Colour fill = member ? inKey : outOfKey;
         if ((outMask >> pc) & 1u) fill = heldOut;
         if ((inMask >> pc) & 1u)  fill = heldIn;
 
@@ -278,11 +280,11 @@ void NegativeHarmonyEditor::paint (juce::Graphics& g)
         numeralWedge.addPieSegment (centre.x - noteInner, centre.y - noteInner, 2 * noteInner, 2 * noteInner, a - half, a + half, numeralInner / noteInner);
         g.setColour (fill);
         g.fillPath (noteWedge);
-        g.setColour (deg != nullptr ? inKey : outOfKey);
+        g.setColour (member ? inKey : outOfKey);
         g.fillPath (numeralWedge);
         g.setColour (ink);
         g.strokePath (noteWedge, juce::PathStrokeType (0.45f));
-        if (deg != nullptr)
+        if (member)
             g.strokePath (numeralWedge, juce::PathStrokeType (0.3f));
 
         const auto np = polar ((bandInner + noteInner) / 2.0f, a);
@@ -290,12 +292,12 @@ void NegativeHarmonyEditor::paint (juce::Graphics& g)
         g.setFont (font (13.0f, false));
         g.drawText (pretty (nh::noteName (pc, flats)), R (np.x - 15, np.y - 9, 30, 18), juce::Justification::centred);
 
-        if (deg != nullptr)
+        if (member)
         {
             const auto dp = polar ((noteInner + numeralInner) / 2.0f, a);
-            g.setFont (font (7.5f, false));
+            g.setFont (font (deg.size() > 4 ? 6.5f : 7.5f, false));
             g.setColour (ink);
-            g.drawText (juce::String (juce::CharPointer_UTF8 (deg)), R (dp.x - 10, dp.y - 5, 20, 10), juce::Justification::centred);
+            g.drawFittedText (juce::String (juce::CharPointer_UTF8 (deg.c_str())), R (dp.x - 7, dp.y - 5, 14, 10).toNearestInt(), juce::Justification::centred, 1, 0.7f);
         }
     }
     // Outline around the numeral ring
@@ -357,15 +359,40 @@ void NegativeHarmonyEditor::showTranslateMenu()
                         });
 }
 
+void NegativeHarmonyEditor::showModeMenu (juce::Rectangle<float> base)
+{
+    juce::PopupMenu menu;
+    menu.addSectionHeader ("Mode");
+    for (int i = 0; i < 7; ++i)
+        menu.addItem (i + 1, nh::modeName (i), true, proc.getKeyMode() == i);
+
+    const auto scale = (float) getWidth() / baseW;
+    const auto area = localAreaToGlobal (base.transformedBy (juce::AffineTransform::scale (scale)).toNearestInt());
+    juce::Component::SafePointer<NegativeHarmonyEditor> safe (this);
+    menu.showMenuAsync (juce::PopupMenu::Options().withTargetScreenArea (area),
+                        [safe] (int result)
+                        {
+                            if (safe != nullptr && result > 0)
+                                safe->proc.setParam (NegativeHarmonyProcessor::keyModeID, (float) (result - 1));
+                        });
+}
+
 void NegativeHarmonyEditor::mouseDown (const juce::MouseEvent& e)
 {
     int pc = -1;
     const auto part = partAt (toBase (e.position), &pc);
+    if (e.mods.isPopupMenu() && (part == Part::circle || part == Part::root || part == Part::keyMode))
+    {
+        // Right-click (or Ctrl-click) on the circle or the Root box: the Mode menu, at the mouse
+        const auto b = toBase (e.position);
+        showModeMenu ({ b.x, b.y, 1.0f, 1.0f });
+        return;
+    }
     switch (part)
     {
         case Part::layout:    proc.setParam (NegativeHarmonyProcessor::layoutID,    proc.isFifths() ? 1.0f : 0.0f); break;
         case Part::noteNames: proc.setParam (NegativeHarmonyProcessor::noteNamesID, proc.useFlats() ? 0.0f : 1.0f); break;
-        case Part::keyMode:   proc.setParam (NegativeHarmonyProcessor::keyModeID,   proc.isMinor() ? 0.0f : 1.0f); break;
+        case Part::keyMode:   showModeMenu (modeBox); break;
         case Part::midi:      proc.setParam (NegativeHarmonyProcessor::midiRootID,  proc.midiRootTicked() ? 0.0f : 1.0f); break;
         case Part::info:      proc.setParam (NegativeHarmonyProcessor::infoID,      proc.infoOn() ? 0.0f : 1.0f); break;
         case Part::translate: showTranslateMenu(); break;

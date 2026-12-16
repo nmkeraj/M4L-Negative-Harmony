@@ -16,8 +16,8 @@ static juce::AudioProcessorValueTreeState::ParameterLayout createLayout()
     layout.add (std::make_unique<AudioParameterChoice> (ParameterID { NegativeHarmonyProcessor::noteNamesID, 1 }, "Note names",
                     StringArray { "Sharps", "Flats" }, 0));
     layout.add (std::make_unique<AudioParameterBool> (ParameterID { NegativeHarmonyProcessor::infoID, 1 }, "Info", false));
-    layout.add (std::make_unique<AudioParameterChoice> (ParameterID { NegativeHarmonyProcessor::keyModeID, 1 }, "Key mode",
-                    StringArray { "Major", "Minor" }, 0));
+    layout.add (std::make_unique<AudioParameterChoice> (ParameterID { NegativeHarmonyProcessor::keyModeID, 1 }, "Mode",
+                    StringArray { "Lydian", "Major", "Mixolydian", "Dorian", "Minor", "Phrygian", "Locrian" }, 1));
     return layout;
 }
 
@@ -39,7 +39,7 @@ int  NegativeHarmonyProcessor::getMode() const        { return translateParam->g
 bool NegativeHarmonyProcessor::isFifths() const       { return params.getRawParameterValue (layoutID)->load() < 0.5f; }
 bool NegativeHarmonyProcessor::useFlats() const       { return params.getRawParameterValue (noteNamesID)->load() > 0.5f; }
 bool NegativeHarmonyProcessor::infoOn() const         { return params.getRawParameterValue (infoID)->load() > 0.5f; }
-bool NegativeHarmonyProcessor::isMinor() const        { return params.getRawParameterValue (keyModeID)->load() > 0.5f; }
+int  NegativeHarmonyProcessor::getKeyMode() const     { return juce::roundToInt (params.getRawParameterValue (keyModeID)->load()); }
 bool NegativeHarmonyProcessor::midiRootTicked() const { return midiRootParam->get(); }
 
 void NegativeHarmonyProcessor::setParam (const char* id, float plainValue)

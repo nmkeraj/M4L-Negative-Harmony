@@ -2,6 +2,8 @@
 // It does the same as the Max for Live device (checked against tests/oracle.txt).
 #pragma once
 
+#include <string>
+
 namespace nh
 {
 enum Mode { Higher = 0, Nearest = 1, Mirror = 2 };
@@ -32,38 +34,53 @@ inline int mapNote (int n, int root, int mode)
     return out;
 }
 
-// Is the note `interval` semitones above the root part of the major (or natural minor) scale?
-inline bool inKey (int interval, bool minor)
+// The seven modes, from brightest to darkest (the order of the Mode menu).
+enum KeyMode { Lydian = 0, Major, Mixolydian, Dorian, Minor, Phrygian, Locrian };
+inline const char* modeName (int m)
 {
-    const int mask = minor ? 0x5AD : 0xAB5;   // minor: 0 2 3 5 7 8 10, major: 0 2 4 5 7 9 11
-    return (mask >> mod12 (interval)) & 1;
+    static const char* n[7] = { "Lydian", "Major", "Mixolydian", "Dorian", "Minor", "Phrygian", "Locrian" };
+    return n[m < 0 || m > 6 ? 1 : m];
+}
+
+// How far above the Root the major key with the same notes starts (Dorian on D: C major, 10 semitones up).
+inline int relativeMajor (int m)
+{
+    static const int off[7] = { 7, 0, 5, 10, 3, 8, 1 };
+    return off[m < 0 || m > 6 ? 1 : m];
+}
+
+// Is the note `interval` semitones above the Root part of the mode's scale?
+inline bool inKey (int interval, int m)
+{
+    return (0xAB5 >> mod12 (interval - relativeMajor (m))) & 1;   // major scale: 0 2 4 5 7 9 11
 }
 
 // The chord built on that scale note: 0 major, 1 minor, 2 diminished, -1 not in the key.
-inline int chordType (int interval, bool minor)
+inline int chordType (int interval, int m)
 {
-    switch (mod12 (interval))
-    {
-        case 0:  return minor ? 1 : 0;
-        case 2:  return minor ? 2 : 1;
-        case 3:  return minor ? 0 : -1;
-        case 4:  return minor ? -1 : 1;
-        case 5:  return minor ? 1 : 0;
-        case 7:  return minor ? 1 : 0;
-        case 8:  return minor ? 0 : -1;
-        case 9:  return minor ? -1 : 1;
-        case 10: return minor ? 0 : -1;
-        case 11: return minor ? -1 : 2;
-        default: return -1;
-    }
+    static const int t[12] = { 0, -1, 1, -1, 1, 0, -1, 0, -1, 1, -1, 2 };
+    return t[mod12 (interval - relativeMajor (m))];
 }
 
-// Roman numeral of that chord (UTF-8), or nullptr.
-inline const char* numeral (int interval, bool minor)
+// Roman numeral of that chord counted from the Root, with a flat or sharp where the degree differs
+// from the major scale (Dorian: i ii bIII IV v vi° bVII). UTF-8; empty if the note isn't in the key.
+inline std::string numeral (int interval, int m)
 {
-    static const char* maj[12] = { "I", nullptr, "ii", nullptr, "iii", "IV", nullptr, "V", nullptr, "vi", nullptr, "vii\xc2\xb0" };
-    static const char* min[12] = { "i", nullptr, "ii\xc2\xb0", "III", nullptr, "iv", nullptr, "v", "VI", nullptr, "VII", nullptr };
-    return (minor ? min : maj)[mod12 (interval)];
+    interval = mod12 (interval);
+    if (! inKey (interval, m)) return {};
+    static const int  ref[7]    = { 0, 2, 4, 5, 7, 9, 11 };
+    static const char* upper[7] = { "I", "II", "III", "IV", "V", "VI", "VII" };
+    static const char* lower[7] = { "i", "ii", "iii", "iv", "v", "vi", "vii" };
+    int degree = 0;
+    for (int i = 0; i < interval; ++i)
+        if (inKey (i, m)) ++degree;
+    const int type = chordType (interval, m);
+    std::string s;
+    if (interval - ref[degree] < 0) s += "\xe2\x99\xad";
+    if (interval - ref[degree] > 0) s += "\xe2\x99\xaf";
+    s += type == 0 ? upper[degree] : lower[degree];
+    if (type == 2) s += "\xc2\xb0";
+    return s;
 }
 
 // Where a pitch class sits on the circle: 0 is the top, counted clockwise in 30 degree steps.

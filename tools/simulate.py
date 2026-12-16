@@ -147,7 +147,7 @@ def mk(F):
     """Patch with the load-time outputs Live gives: each live.tab sends its initial value."""
     P=Patch(F)
     for k,b in P.B.items():
-        if b['maxclass']=='live.tab' or b.get('varname') in ('Circle layout','Note names','Key mode'):
+        if b['maxclass']=='live.tab' or b.get('varname') in ('Circle layout','Note names','Mode'):
             P.recv(k,0,b['saved_attribute_attributes']['valueof'].get('parameter_initial',[0])[0])
     return P
 
@@ -207,15 +207,16 @@ if __name__=='__main__':
             P.recv(info[0],0,0); off=[k for k in tips if P.B[k]['hint']]
             P.setroot(0); P.recv('obj-23',0,1); o=P.note(64,100); P.note(64,0)
             print(' Info: default %s, tips shown at load %d; on shows all %d: %s; off leaves %d; Info tip stays: %s; notes still work: %s'%(['off','on'][init],len(shown0),len(tips),not wrong,len(off),bool(P.B[info[0]]['hint']),o==[(63,100)]))
-        km=[k for k,b in P.B.items() if b.get('varname')=='Key mode']
-        if km:
+        md=[k for k,b in P.B.items() if b.get('varname')=='Mode']
+        if md:
             P=mk(F); nb={b['text']:k for k,b in P.B.items() if b['maxclass']=='textbutton' and b.get('presentation') and k not in('obj-24','obj-25')}
             faded=lambda: [n for n in names if P.st[nb[n]].get('textcolor','').endswith(('0.3','0.35'))]
-            nn=[k for k,b in P.B.items() if b.get('varname')=='Note names'][0]
-            P.setroot(9); a=faded(); P.recv(km[0],0,1); b_=faded(); lab=P.st['obj-130'].get('_parameter_range',['?']*12)[9]
-            P.recv(nn,0,1); lab2=P.st['obj-130'].get('_parameter_range',['?']*12)[9]; P.recv(nn,0,0)
-            P.setroot(0); c=faded(); o=P.note(64,100); P.note(64,0); P.recv(km[0],0,0); d=faded()
-            print(' Key mode: A maj faded',a,'| A min faded',b_,'label',lab,lab2,'| C min faded',c,'| E4 in C min ->',o,'| back to C maj faded',d)
+            modes=P.B[md[0]]['saved_attribute_attributes']['valueof']['parameter_enum']
+            res=[]
+            for root,m in ((9,1),(9,4),(0,3),(0,0),(0,6),(7,2),(4,5)):
+                P.setroot(root); P.recv(md[0],0,m); res.append('%s %s: %s'%(names[root],modes[m],' '.join(n for n in names if n not in faded())))
+            P.setroot(0); P.recv(md[0],0,4); o=P.note(64,100); P.note(64,0); P.recv(md[0],0,1)
+            print(' Mode keys |','; '.join(res),'| E4 in C Minor ->',o,'| back to C Major faded',faded())
         for echo in (False,True):
             P=mk(F); P.echo=echo
             btn={b['text']:k for k,b in P.B.items() if b['maxclass']=='textbutton'}

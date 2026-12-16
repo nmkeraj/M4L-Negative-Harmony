@@ -37,6 +37,7 @@ private:
     void drawBox (juce::Graphics&, juce::Rectangle<float>, juce::Colour bg, juce::Colour text, const juce::String&, float fontSize, bool bold = false);
     void drawNoteBox (juce::Graphics&, juce::Rectangle<float>, int note);
     void showTranslateMenu();
+    void showModeMenu (juce::Rectangle<float> baseArea);
     void updateTooltips();
 
     NegativeHarmonyProcessor& proc;
