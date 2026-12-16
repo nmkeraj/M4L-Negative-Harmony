@@ -96,6 +96,10 @@ class Patch:
                 s.B[k]['presentation_rect']=[float(z) for z in a_[4:8]]
             return
         if t=='cpuclock': E(0,float(s.now)); return
+        if t=='timer':
+            if inl==0: st['t0']=s.now
+            else: E(0,float(s.now-st.get('t0',0)))
+            return
         if a[0]=='f':
             if inl==1: st['v']=first(v); return
             if v!='bang': st['v']=v
@@ -222,7 +226,7 @@ if __name__=='__main__':
             btn={b['text']:k for k,b in P.B.items() if b['maxclass']=='textbutton'}
             try:
                 out=[]
-                dbl='cpuclock' in [b.get('text') for b in P.B.values()]
+                dbl=bool({'cpuclock','timer'} & {b.get('text') for b in P.B.values()})
                 for n in ['G','D#','B','B','C']:
                     P.now+=1000; P.midi.clear(); P.recv(btn[n],0,'click')
                     if dbl: P.now+=200; P.recv(btn[n],0,'click')
@@ -231,3 +235,9 @@ if __name__=='__main__':
                     out.append(f"{n}->Root {names[r]} lit {[x for x in names if P.st[btn[x]].get('on')]}")
                 print(' double-click notes' if dbl else ' click notes', '(circle echoes)' if echo else '(circle silent)', '; '.join(out))
             except RecursionError: print(' double-click notes' if dbl else ' click notes', '(circle echoes)' if echo else '(circle silent)', 'INFINITE LOOP')
+        if bool({'cpuclock','timer'} & {b.get('text') for b in P.B.values()}):
+            P=mk(F); btn={b['text']:k for k,b in P.B.items() if b['maxclass']=='textbutton'}; res=[]
+            for gap,a_,b_ in ((650,'E','E'),(200,'E','F'),(480,'A','A'),(100,'D','D')):
+                P.setroot(0); P.now+=5000; P.recv(btn[a_],0,'click'); P.now+=gap; P.recv(btn[b_],0,'click')
+                res.append('%s,%s %dms -> Root %s'%(a_,b_,gap,names[P.st['obj-130'].get('v')]))
+            print(' click timing (Root C first):','; '.join(res))
