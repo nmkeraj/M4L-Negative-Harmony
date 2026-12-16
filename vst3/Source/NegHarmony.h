@@ -38,7 +38,7 @@ inline int mapNote (int n, int root, int mode)
 enum KeyMode { Lydian = 0, Major, Mixolydian, Dorian, Minor, Phrygian, Locrian };
 inline const char* modeName (int m)
 {
-    static const char* n[7] = { "Lydian", "Major", "Mixolydian", "Dorian", "Minor", "Phrygian", "Locrian" };
+    static const char* n[7] = { "Lydian", "Major / Ionian", "Mixolydian", "Dorian", "N. Minor / Aeolian", "Phrygian", "Locrian" };
     return n[m < 0 || m > 6 ? 1 : m];
 }
 
