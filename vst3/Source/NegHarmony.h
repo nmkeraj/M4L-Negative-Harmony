@@ -83,6 +83,22 @@ inline std::string numeral (int interval, int m)
     return s;
 }
 
+// The same chord as a band label: upper-case numeral and its type (Dorian: I min, II min, bIII Maj, ...).
+inline std::string degreeLabel (int interval, int m)
+{
+    std::string s = numeral (interval, m);
+    if (s.empty()) return s;
+    const auto deg = s.find ("\xc2\xb0");
+    if (deg != std::string::npos) s.erase (deg);
+    for (auto& ch : s)
+        if (ch == 'i' || ch == 'v') ch = (char) (ch - 'a' + 'A');
+    const int type = chordType (interval, m);
+    return s + (type == 0 ? " Maj" : type == 1 ? " min" : " dim");
+}
+
+// The relative minor key of a major key on this note (C -> A, G -> E).
+inline int relativeMinor (int pc) { return mod12 (pc + 9); }
+
 // Where a pitch class sits on the circle: 0 is the top, counted clockwise in 30 degree steps.
 inline int slotOf (int pc, bool fifths) { return fifths ? mod12 (7 * pc) : mod12 (pc); }
 

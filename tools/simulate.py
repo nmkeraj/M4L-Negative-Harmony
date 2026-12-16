@@ -43,7 +43,7 @@ class Patch:
             else: st['v']=1 if first(v) else 0
             E(0,st['v']); return
         if mc=='comment' or t.startswith(('append','midiout')): return
-        if mc=='live.numbox' or mc=='number':
+        if mc in ('live.numbox','number','live.menu'):
             if isinstance(v,str) and v!='bang':
                 a_=v.split(); st[a_[0]]=a_[1:]; return
             if v=='bang': E(0,st.get('v',0)); return

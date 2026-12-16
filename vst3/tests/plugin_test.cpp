@@ -181,6 +181,9 @@ int main (int argc, char** argv)
                && scale (nh::Locrian) == "C C# D# F F# G# A# ", "scales of all 7 modes on C");
         check (nums (nh::Major) == "I ii iii IV V vi vii\xc2\xb0 " && nums (nh::Dorian) == "i ii \xe2\x99\xadIII IV v vi\xc2\xb0 \xe2\x99\xadVII "
                && nums (nh::Lydian) == "I II iii \xe2\x99\xafiv\xc2\xb0 V vi vii ", "chord numerals: Major, Dorian, Lydian");
+        auto labels = [] (int m) { std::string r; for (int i = 0; i < 12; ++i) if (nh::inKey (i, m)) r += nh::degreeLabel (i, m), r += ','; return r; };
+        check (labels (nh::Major) == "I Maj,II min,III min,IV Maj,V Maj,VI min,VII dim," && labels (nh::Dorian) == "I min,II min,\xe2\x99\xadIII Maj,IV Maj,V min,VI dim,\xe2\x99\xadVII Maj,"
+               && nh::degreeLabel (1, nh::Major).empty() && nh::relativeMinor (0) == 9 && nh::relativeMinor (7) == 4, "band labels (I Maj, II min, ...) and relative minors");
         NegativeHarmonyProcessor k;
         k.prepareToPlay (44100.0, 64);
         check (k.getKeyMode() == nh::Major, "mode defaults to Major");
