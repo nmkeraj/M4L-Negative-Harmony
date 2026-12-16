@@ -1,5 +1,9 @@
 # Negative Harmony
 
+**Version 1.1.0**: the device, the README and both VST3 plugins are in the
+[v1.1.0 release](https://github.com/nmkeraj/M4L-Negative-Harmony/releases/tag/v1.1.0).
+The version is shown in each plugin's Info tip.
+
 ![Negative Harmony device with Root set to C](docs/device-duo.png)
 
 *Preview of the device with Root set to C, drawn from the device file.*

@@ -183,7 +183,7 @@ juce::String NegativeHarmonyEditor::getTooltip()
         case Part::translate: return "Where the mirrored note lands. Higher Note: always above the played note. Nearest Note: within a fifth of it. Mirror: an exact reflection across the axis so rising lines fall.";
         case Part::in:        return "The note you played or clicked.";
         case Part::out:       return "The note that comes out for it.";
-        case Part::info:      return "Show or hide these pop-up tips.";
+        case Part::info:      return "Negative Harmony v" NH_VERSION ". Show or hide these pop-up tips.";
         case Part::circle:    return "White wedges are the notes of the key (Root and Mode). The coloured band names their chords (I Maj, II min, ...), and the inner ring shows each note's relative minor. Orange: notes you play. Blue: notes that come out. The orange line is the mirror axis, and the lines in the middle join each note to its mirror partner. Click a note to preview it in In/Out. Double-click it to make it the Root. Right-click for the Mode menu.";
         case Part::none:      break;
     }
