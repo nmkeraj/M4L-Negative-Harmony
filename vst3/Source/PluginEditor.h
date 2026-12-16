@@ -17,8 +17,6 @@ public:
     void resized() override;
 
     void mouseDown (const juce::MouseEvent&) override;
-    void mouseDrag (const juce::MouseEvent&) override;
-    void mouseUp (const juce::MouseEvent&) override;
     void mouseDoubleClick (const juce::MouseEvent&) override;
     void mouseWheelMove (const juce::MouseEvent&, const juce::MouseWheelDetails&) override;
     void mouseMove (const juce::MouseEvent&) override;
@@ -38,6 +36,7 @@ private:
     void drawNoteBox (juce::Graphics&, juce::Rectangle<float>, int note);
     void showTranslateMenu();
     void showModeMenu (juce::Rectangle<float> baseArea);
+    void showRootMenu();
     void updateTooltips();
 
     NegativeHarmonyProcessor& proc;
@@ -48,11 +47,6 @@ private:
     int lastStateHash = -1;
     Part hoverPart = Part::none;
     int hoverPc = -1;
-
-    // Root box dragging
-    bool draggingRoot = false;
-    int dragStartRoot = 0;
-    float dragStartY = 0;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (NegativeHarmonyEditor)
 };

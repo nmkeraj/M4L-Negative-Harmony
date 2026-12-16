@@ -121,8 +121,8 @@ juce::String NegativeHarmonyEditor::getTooltip()
     {
         case Part::layout:    return "Click to switch the circle between chromatic order and the circle of fifths. The button shows what a click switches to.";
         case Part::noteNames: return "Click to switch note names between sharps and flats. The button shows what a click switches to.";
-        case Part::root:      return "The key the music is mirrored in. Drag up or down, or double-click a note on the circle, or use MIDI to set it. Right-click for the Mode menu.";
-        case Part::keyMode:   return "The mode of the key on the Root (Lydian to Locrian). Notes outside it are faded; the mirror stays the same. Right-click the circle or the Root box for the same menu.";
+        case Part::root:      return "The key the music is mirrored in. Click to choose it from the menu. You can also double-click a note on the circle, or use MIDI to set it.";
+        case Part::keyMode:   return "The mode of the key on the Root (Lydian to Locrian). Notes outside it are faded; the mirror stays the same. Right-click the circle for the same menu.";
         case Part::midi:      return "Tick then play any note. That note becomes the Root (it is not played) and the box unticks itself.";
         case Part::translate: return "Where the mirrored note lands. Higher Note: always above the played note. Nearest Note: within a fifth of it. Mirror: an exact reflection across the axis so rising lines fall.";
         case Part::in:        return "The note you played or clicked.";
@@ -181,7 +181,7 @@ void NegativeHarmonyEditor::paint (juce::Graphics& g)
 
     // Root, MIDI, Translate to
     const int keyMode = proc.getKeyMode();
-    drawBox (g, rootBox, boxDark, labelText, nh::noteName (root, flats), 8.5f);
+    drawBox (g, rootBox, boxDark, labelText, juce::String (nh::noteName (root, flats)) + juce::String (juce::CharPointer_UTF8 (" \xe2\x96\xbe")), 8.5f);
     drawBox (g, modeBox, boxDark, labelText, juce::String (nh::modeName (keyMode)) + juce::String (juce::CharPointer_UTF8 ("  \xe2\x96\xbe")), 8.5f);
     g.setColour (proc.midiRootTicked() ? lightOrange : boxDark);
     g.fillRect (midiBox);
@@ -284,13 +284,31 @@ void NegativeHarmonyEditor::showModeMenu (juce::Rectangle<float> base)
                         });
 }
 
+void NegativeHarmonyEditor::showRootMenu()
+{
+    juce::PopupMenu menu;
+    menu.addSectionHeader ("Root");
+    for (int i = 0; i < 12; ++i)
+        menu.addItem (i + 1, juce::String (nh::noteName (i, proc.useFlats())), true, proc.getRoot() == i);
+
+    const auto scale = (float) getWidth() / baseW;
+    const auto area = localAreaToGlobal (rootBox.transformedBy (juce::AffineTransform::scale (scale)).toNearestInt());
+    juce::Component::SafePointer<NegativeHarmonyEditor> safe (this);
+    menu.showMenuAsync (juce::PopupMenu::Options().withTargetScreenArea (area),
+                        [safe] (int result)
+                        {
+                            if (safe != nullptr && result > 0)
+                                safe->proc.setParam (NegativeHarmonyProcessor::rootID, (float) (result - 1));
+                        });
+}
+
 void NegativeHarmonyEditor::mouseDown (const juce::MouseEvent& e)
 {
     int pc = -1;
     const auto part = partAt (toBase (e.position), &pc);
-    if (e.mods.isPopupMenu() && (part == Part::circle || part == Part::root || part == Part::keyMode))
+    if (e.mods.isPopupMenu() && (part == Part::circle || part == Part::keyMode))
     {
-        // Right-click (or Ctrl-click) on the circle or the Root box: the Mode menu, at the mouse
+        // Right-click (or Ctrl-click) on the circle: the Mode menu, at the mouse
         const auto b = toBase (e.position);
         showModeMenu ({ b.x, b.y, 1.0f, 1.0f });
         return;
@@ -303,36 +321,13 @@ void NegativeHarmonyEditor::mouseDown (const juce::MouseEvent& e)
         case Part::midi:      proc.setParam (NegativeHarmonyProcessor::midiRootID,  proc.midiRootTicked() ? 0.0f : 1.0f); break;
         case Part::info:      proc.setParam (NegativeHarmonyProcessor::infoID,      proc.infoOn() ? 0.0f : 1.0f); break;
         case Part::translate: showTranslateMenu(); break;
-        case Part::root:
-            draggingRoot = true;
-            dragStartRoot = proc.getRoot();
-            dragStartY = e.position.y;
-            if (auto* p = proc.params.getParameter (NegativeHarmonyProcessor::rootID)) p->beginChangeGesture();
-            break;
+        case Part::root:      showRootMenu(); break;
         case Part::circle:
             if (pc >= 0) proc.preview (pc);
             break;
         case Part::in: case Part::out: case Part::none: break;
     }
     timerCallback();
-}
-
-void NegativeHarmonyEditor::mouseDrag (const juce::MouseEvent& e)
-{
-    if (! draggingRoot) return;
-    const float pixelsPerStep = 6.0f * (float) getHeight() / baseH;
-    const int steps = juce::roundToInt ((dragStartY - e.position.y) / pixelsPerStep);
-    const int r = juce::jlimit (0, 11, dragStartRoot + steps);
-    if (r != proc.getRoot())
-        if (auto* p = proc.params.getParameter (NegativeHarmonyProcessor::rootID))
-            p->setValueNotifyingHost (p->convertTo0to1 ((float) r));
-}
-
-void NegativeHarmonyEditor::mouseUp (const juce::MouseEvent&)
-{
-    if (draggingRoot)
-        if (auto* p = proc.params.getParameter (NegativeHarmonyProcessor::rootID)) p->endChangeGesture();
-    draggingRoot = false;
 }
 
 void NegativeHarmonyEditor::mouseDoubleClick (const juce::MouseEvent& e)
