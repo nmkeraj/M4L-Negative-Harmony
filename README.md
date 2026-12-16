@@ -85,7 +85,7 @@ round the circle of fifths (C, G, D, A, …) by default, or in chromatic order (
 after a click on **Chrom**. The white line is the
 mirror axis, and the curves connect each note to its mirror across it. Both turn when
 you change the Root. Notes that aren't in the key (Root plus Mode) are faded.
-A blue light shows the note coming in, and the orange light shows the note going out.
+An orange light shows the note coming in, and a blue light shows the note going out.
 
 ## How it works
 
