@@ -38,16 +38,16 @@ jobs:
           name: Negative-Harmony-Device-VST3-Windows
           path: out/
 
-      - name: Publish download (main only)
-        if: github.ref == 'refs/heads/main'
+      - name: Publish download (this branch only)
+        if: github.ref == 'refs/heads/vst3-amxd-look'
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          notes="Negative Harmony VST3 for 64-bit Windows, built from ${GITHUB_SHA::7}. Unzip and copy 'Negative Harmony.vst3' to C:\\Program Files\\Common Files\\VST3."
-          if gh release view vst3-latest >/dev/null 2>&1; then
-            gh release upload vst3-latest Negative-Harmony-VST3-Windows.zip --clobber
-            gh release edit vst3-latest --notes "$notes"
+          notes="Negative Harmony Device: the VST3 with the grey look of the Max for Live device, for 64-bit Windows, built from ${GITHUB_SHA::7} on the vst3-amxd-look branch. Unzip and copy 'Negative Harmony Device.vst3' to C:\\Program Files\\Common Files\\VST3. It installs next to the white Negative Harmony VST3."
+          if gh release view vst3-device-latest >/dev/null 2>&1; then
+            gh release upload vst3-device-latest Negative-Harmony-Device-VST3-Windows.zip --clobber
+            gh release edit vst3-device-latest --notes "$notes"
           else
-            gh release create vst3-latest Negative-Harmony-VST3-Windows.zip --title "Negative Harmony VST3 (Windows)" --notes "$notes" --target "$GITHUB_SHA"
+            gh release create vst3-device-latest Negative-Harmony-Device-VST3-Windows.zip --title "Negative Harmony Device VST3 (Windows, grey)" --notes "$notes" --target "$GITHUB_SHA" --latest=false
           fi
