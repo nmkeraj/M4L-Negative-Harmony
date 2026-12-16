@@ -28,7 +28,7 @@ public:
     static constexpr float baseW = 244.0f, baseH = 169.0f;
 
 private:
-    enum class Part { none, layout, noteNames, root, midi, translate, in, out, info, circle };
+    enum class Part { none, layout, noteNames, root, keyMode, midi, translate, in, out, info, circle };
 
     void timerCallback() override;
     juce::Point<float> toBase (juce::Point<float> p) const;
@@ -37,6 +37,7 @@ private:
     void drawBox (juce::Graphics&, juce::Rectangle<float>, juce::Colour bg, juce::Colour text, const juce::String&, float fontSize, bool bold = false);
     void drawNoteBox (juce::Graphics&, juce::Rectangle<float>, int note);
     void showTranslateMenu();
+    void showModeMenu (juce::Rectangle<float> baseArea);
     void updateTooltips();
 
     NegativeHarmonyProcessor& proc;

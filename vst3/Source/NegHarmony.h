@@ -2,6 +2,8 @@
 // It does the same as the Max for Live device (checked against tests/oracle.txt).
 #pragma once
 
+#include <string>
+
 namespace nh
 {
 enum Mode { Higher = 0, Nearest = 1, Mirror = 2 };
@@ -30,6 +32,55 @@ inline int mapNote (int n, int root, int mode)
     while (out > 127) out -= 12;
     while (out < 0)   out += 12;
     return out;
+}
+
+// The seven modes, from brightest to darkest (the order of the Mode menu).
+enum KeyMode { Lydian = 0, Major, Mixolydian, Dorian, Minor, Phrygian, Locrian };
+inline const char* modeName (int m)
+{
+    static const char* n[7] = { "Lydian", "Major / Ionian", "Mixolydian", "Dorian", "N. Minor / Aeolian", "Phrygian", "Locrian" };
+    return n[m < 0 || m > 6 ? 1 : m];
+}
+
+// How far above the Root the major key with the same notes starts (Dorian on D: C major, 10 semitones up).
+inline int relativeMajor (int m)
+{
+    static const int off[7] = { 7, 0, 5, 10, 3, 8, 1 };
+    return off[m < 0 || m > 6 ? 1 : m];
+}
+
+// Is the note `interval` semitones above the Root part of the mode's scale?
+inline bool inKey (int interval, int m)
+{
+    return (0xAB5 >> mod12 (interval - relativeMajor (m))) & 1;   // major scale: 0 2 4 5 7 9 11
+}
+
+// The chord built on that scale note: 0 major, 1 minor, 2 diminished, -1 not in the key.
+inline int chordType (int interval, int m)
+{
+    static const int t[12] = { 0, -1, 1, -1, 1, 0, -1, 0, -1, 1, -1, 2 };
+    return t[mod12 (interval - relativeMajor (m))];
+}
+
+// Roman numeral of that chord counted from the Root, with a flat or sharp where the degree differs
+// from the major scale (Dorian: i ii bIII IV v vi° bVII). UTF-8; empty if the note isn't in the key.
+inline std::string numeral (int interval, int m)
+{
+    interval = mod12 (interval);
+    if (! inKey (interval, m)) return {};
+    static const int  ref[7]    = { 0, 2, 4, 5, 7, 9, 11 };
+    static const char* upper[7] = { "I", "II", "III", "IV", "V", "VI", "VII" };
+    static const char* lower[7] = { "i", "ii", "iii", "iv", "v", "vi", "vii" };
+    int degree = 0;
+    for (int i = 0; i < interval; ++i)
+        if (inKey (i, m)) ++degree;
+    const int type = chordType (interval, m);
+    std::string s;
+    if (interval - ref[degree] < 0) s += "\xe2\x99\xad";
+    if (interval - ref[degree] > 0) s += "\xe2\x99\xaf";
+    s += type == 0 ? upper[degree] : lower[degree];
+    if (type == 2) s += "\xc2\xb0";
+    return s;
 }
 
 // Where a pitch class sits on the circle: 0 is the top, counted clockwise in 30 degree steps.

@@ -105,7 +105,9 @@ class Patch:
         if a[0]=='expr':
             ex=t[5:]
             if inl>0: st[inl]=first(v); return
-            st[0]=first(v)
+            if isinstance(v,list):
+                for i_,x_ in enumerate(v): st[i_]=x_
+            else: st[0]=v
             ex=re.sub(r'\$[if](\d)',lambda m:str(st.get(int(m.group(1))-1,0)),ex).replace('&&',' and ').replace('||',' or ')
             E(0,int(eval(ex))); return
         if a[0] in '+-%/>':
@@ -115,6 +117,9 @@ class Patch:
             x=first(v); y=st['arg']
             r={'+':lambda:x+y,'-':lambda:x-y,'%':lambda:x%y if y else 0,'/':lambda:int(x/y) if y else 0,'>':lambda:int(x>y)}[a[0]]()
             E(0,r); return
+        if a[0]=='pak':
+            if 'v' not in st: st['v']=[int(z) for z in a[1:]] or [0,0]
+            st['v'][inl]=first(v); E(0,list(st['v'])); return
         if a[0]=='pack':
             if 'v' not in st: st['v']=[0]*max(2,len(a)-1)
             st['v'][inl]=first(v)
@@ -142,7 +147,7 @@ def mk(F):
     """Patch with the load-time outputs Live gives: each live.tab sends its initial value."""
     P=Patch(F)
     for k,b in P.B.items():
-        if b['maxclass']=='live.tab' or b.get('varname') in ('Circle layout','Note names'):
+        if b['maxclass']=='live.tab' or b.get('varname') in ('Circle layout','Note names','Mode'):
             P.recv(k,0,b['saved_attribute_attributes']['valueof'].get('parameter_initial',[0])[0])
     return P
 
@@ -202,6 +207,16 @@ if __name__=='__main__':
             P.recv(info[0],0,0); off=[k for k in tips if P.B[k]['hint']]
             P.setroot(0); P.recv('obj-23',0,1); o=P.note(64,100); P.note(64,0)
             print(' Info: default %s, tips shown at load %d; on shows all %d: %s; off leaves %d; Info tip stays: %s; notes still work: %s'%(['off','on'][init],len(shown0),len(tips),not wrong,len(off),bool(P.B[info[0]]['hint']),o==[(63,100)]))
+        md=[k for k,b in P.B.items() if b.get('varname')=='Mode']
+        if md:
+            P=mk(F); nb={b['text']:k for k,b in P.B.items() if b['maxclass']=='textbutton' and b.get('presentation') and k not in('obj-24','obj-25')}
+            faded=lambda: [n for n in names if P.st[nb[n]].get('textcolor','').endswith(('0.3','0.35'))]
+            modes=P.B[md[0]]['saved_attribute_attributes']['valueof']['parameter_enum']
+            res=[]
+            for root,m in ((9,1),(9,4),(0,3),(0,0),(0,6),(7,2),(4,5)):
+                P.setroot(root); P.recv(md[0],0,m); res.append('%s %s: %s'%(names[root],modes[m],' '.join(n for n in names if n not in faded())))
+            P.setroot(0); P.recv(md[0],0,4); o=P.note(64,100); P.note(64,0); P.recv(md[0],0,1)
+            print(' Mode keys |','; '.join(res),'| E4 in C Minor ->',o,'| back to C Major faded',faded())
         for echo in (False,True):
             P=mk(F); P.echo=echo
             btn={b['text']:k for k,b in P.B.items() if b['maxclass']=='textbutton'}
