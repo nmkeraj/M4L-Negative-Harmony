@@ -29,13 +29,13 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force out | Out-Null
-          Copy-Item -Recurse "build/NegativeHarmony_artefacts/Release/VST3/Negative Harmony.vst3" "out/Negative Harmony.vst3"
-          Compress-Archive -Path "out/Negative Harmony.vst3" -DestinationPath "Negative-Harmony-VST3-Windows.zip"
+          Copy-Item -Recurse "build/NegativeHarmony_artefacts/Release/VST3/Negative Harmony Device.vst3" "out/Negative Harmony Device.vst3"
+          Compress-Archive -Path "out/Negative Harmony Device.vst3" -DestinationPath "Negative-Harmony-Device-VST3-Windows.zip"
 
       - name: Upload build
         uses: actions/upload-artifact@v5
         with:
-          name: Negative-Harmony-VST3-Windows
+          name: Negative-Harmony-Device-VST3-Windows
           path: out/
 
       - name: Publish download (main only)

@@ -24,8 +24,8 @@ endif ()
 juce_add_plugin (NegativeHarmony
     COMPANY_NAME "nmkeraj"
     PLUGIN_MANUFACTURER_CODE Nmkj
-    PLUGIN_CODE NgHr
-    PRODUCT_NAME "Negative Harmony"
+    PLUGIN_CODE NgHd
+    PRODUCT_NAME "Negative Harmony Device"
     FORMATS VST3
     IS_SYNTH TRUE                 # loads as an instrument, so hosts give it MIDI in and out
     NEEDS_MIDI_INPUT TRUE
