@@ -51,8 +51,11 @@ is its reflection across that line.
 
 There is also a VST3 version of `Negative Harmony` for DAWs other than Live, such as
 Reaper, Bitwig, Cubase, Studio One or FL Studio. It does the same thing and has the same
-window: the circle, Root, MIDI, Translate to, In/Out, Chrom / 5ths, ♭ / # and Info. The
-window can be resized from its bottom-right corner.
+controls: Root, Maj / min, MIDI, Translate to, In/Out, Chrom / 5ths, ♭ / # and Info. Its window is
+drawn like a classic circle of fifths: the notes of the key are white wedges with their chords
+(I, ii, iii, IV, V, vi, vii° in major; i, ii°, III, iv, v, VI, VII in minor) inside, and a
+coloured band shows which chords are major, minor or diminished. The window can be resized
+from its bottom-right corner.
 
 ![Negative Harmony VST3](docs/vst3.png)
 
@@ -79,7 +82,8 @@ the Max for Live device for every note, Root and mode (`vst3/tests`).
 
 | Control | What it does |
 |---|---|
-| **Root** | The key of the mirror. Pick it from the menu, or **double-click** a note on the circle. The root note's letter turns orange. |
+| **Root** | The key of the mirror. Pick it from the menu, or **double-click** a note on the circle. The root note's letter turns orange. The box shows *A* for A major and *Am* for A minor. |
+| **Maj / min** (button, next to Root) | Major or minor key. It shows what a click switches *to*: *min* while the key is major (the default), *Maj* while it is minor. Notes outside the key are faded on the circle, so A major fades C, D#, F, G and A#, and A minor fades the black keys. The mirror itself doesn't change: a key is always mirrored around its own root and fifth, so in A minor, A minor chords become A major and the A minor scale becomes A major. |
 | **MIDI** (tick box) | Tick it, then play any note in any octave: that note becomes the Root, it is not played, and the box unticks itself. Releasing a note you were already holding doesn't count. |
 | **Translate to** (menu) | Which octave the mirrored note is played in. *Nearest Note* (default) keeps it within a fifth of the note you played, so parts stay in their register. *Higher Note* always puts it above the note you played. *Mirror* is an exact reflection across the axis (placed near E4): C major C4–E4–G4 becomes C minor C4–E♭4–G4, and rising lines fall. |
 | **♭ / #** (button, top) | Shows what a click switches *to*: *♭* while notes are named with sharps (the default), *#* while they use flats. Black-key notes appear as sharps (C#, D#, …) or flats (Db, Eb, …) everywhere: on the circle, in the Root box and in the In/Out windows. Names only; the sound doesn't change. |
@@ -93,7 +97,7 @@ round the circle of fifths (C, G, D, A, …) by default, or in chromatic order (
 after a click on **Chrom**. `Negative Harmony 5ths.amxd` always shows the circle of fifths and
 `Negative Harmony Chromatic.amxd` always shows chromatic order. The white line is the
 mirror axis, and the curves connect each note to its mirror across it. Both turn when
-you change the Root.
+you change the Root. Notes that aren't in the key (Root plus Maj / min) are faded.
 A blue light shows the note coming in, and the orange light shows the note going out.
 
 ## How it works

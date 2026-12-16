@@ -4,6 +4,7 @@
 #include "../Source/PluginEditor.h"
 #include "../Source/NegHarmony.h"
 #include <cstdio>
+#include <string>
 #include <vector>
 
 namespace
@@ -171,18 +172,39 @@ int main (int argc, char** argv)
         check (q.getRoot() == 9 && q.getMode() == 2 && ! q.isFifths() && q.useFlats() && q.infoOn(), "settings are saved with the project");
     }
 
+    // Key mode: shown scale, chords and saved state; the notes that come out don't change
+    {
+        check (! nh::inKey (1, false) && nh::inKey (3, true) && ! nh::inKey (4, true) && nh::inKey (4, false), "scale: minor has the minor third, major the major third");
+        check (std::string (nh::numeral (0, true)) == "i" && std::string (nh::numeral (3, true)) == "III" && nh::numeral (4, true) == nullptr
+               && nh::chordType (2, true) == 2 && nh::chordType (11, false) == 2, "minor numerals: i, III, ii\xc2\xb0 diminished");
+        int inMaj = 0, inMin = 0;
+        for (int i = 0; i < 12; ++i) { inMaj += nh::inKey (i, false); inMin += nh::inKey (i, true); }
+        check (inMaj == 7 && inMin == 7, "seven notes in each scale");
+        NegativeHarmonyProcessor k;
+        k.prepareToPlay (44100.0, 64);
+        check (! k.isMinor(), "key mode defaults to major");
+        k.setParam (NegativeHarmonyProcessor::rootID, 9.0f);
+        const auto a = run (k, { on (60) }); run (k, { off (60) });
+        k.setParam (NegativeHarmonyProcessor::keyModeID, 1.0f);
+        const auto b = run (k, { on (60) }); run (k, { off (60) });
+        juce::MemoryBlock st; k.getStateInformation (st);
+        NegativeHarmonyProcessor q; q.setStateInformation (st.getData(), (int) st.getSize());
+        check (k.isMinor() && a.size() == 1 && b.size() == 1 && a[0].note == b[0].note && q.isMinor(), "A min: same output note as A Maj, and minor is saved");
+    }
+
     // Pictures of the window
     if (argc > 1)
     {
         const juce::File dir (juce::File::getCurrentWorkingDirectory().getChildFile (argv[1]));
         dir.createDirectory();
-        auto shot = [&] (const char* name, int root, bool chrom, bool flats, int heldNote, int scale)
+        auto shot = [&] (const char* name, int root, bool chrom, bool flats, int heldNote, int scale, bool minor = false)
         {
             NegativeHarmonyProcessor s;
             s.prepareToPlay (44100.0, 64);
             s.setParam (NegativeHarmonyProcessor::rootID, (float) root);
             s.setParam (NegativeHarmonyProcessor::layoutID, chrom ? 1.0f : 0.0f);
             s.setParam (NegativeHarmonyProcessor::noteNamesID, flats ? 1.0f : 0.0f);
+            s.setParam (NegativeHarmonyProcessor::keyModeID, minor ? 1.0f : 0.0f);
             if (heldNote >= 0) run (s, { on (heldNote) });
             std::unique_ptr<juce::AudioProcessorEditor> ed (s.createEditor());
             ed->setSize ((int) NegativeHarmonyEditor::baseW * scale, (int) NegativeHarmonyEditor::baseH * scale);
@@ -194,6 +216,8 @@ int main (int argc, char** argv)
         };
         shot ("vst3-5ths.png", 0, false, false, 57, 4);
         shot ("vst3-chrom.png", 9, true, true, 64, 4);
+        shot ("vst3-amaj.png", 9, false, false, 64, 4, false);
+        shot ("vst3-amin.png", 9, false, false, 64, 4, true);
     }
 
     std::printf ("%s\n", failures == 0 ? "all plugin checks passed" : "SOME PLUGIN CHECKS FAILED");

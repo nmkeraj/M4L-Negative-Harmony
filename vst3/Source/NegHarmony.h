@@ -32,6 +32,40 @@ inline int mapNote (int n, int root, int mode)
     return out;
 }
 
+// Is the note `interval` semitones above the root part of the major (or natural minor) scale?
+inline bool inKey (int interval, bool minor)
+{
+    const int mask = minor ? 0x5AD : 0xAB5;   // minor: 0 2 3 5 7 8 10, major: 0 2 4 5 7 9 11
+    return (mask >> mod12 (interval)) & 1;
+}
+
+// The chord built on that scale note: 0 major, 1 minor, 2 diminished, -1 not in the key.
+inline int chordType (int interval, bool minor)
+{
+    switch (mod12 (interval))
+    {
+        case 0:  return minor ? 1 : 0;
+        case 2:  return minor ? 2 : 1;
+        case 3:  return minor ? 0 : -1;
+        case 4:  return minor ? -1 : 1;
+        case 5:  return minor ? 1 : 0;
+        case 7:  return minor ? 1 : 0;
+        case 8:  return minor ? 0 : -1;
+        case 9:  return minor ? -1 : 1;
+        case 10: return minor ? 0 : -1;
+        case 11: return minor ? -1 : 2;
+        default: return -1;
+    }
+}
+
+// Roman numeral of that chord (UTF-8), or nullptr.
+inline const char* numeral (int interval, bool minor)
+{
+    static const char* maj[12] = { "I", nullptr, "ii", nullptr, "iii", "IV", nullptr, "V", nullptr, "vi", nullptr, "vii\xc2\xb0" };
+    static const char* min[12] = { "i", nullptr, "ii\xc2\xb0", "III", nullptr, "iv", nullptr, "v", "VI", nullptr, "VII", nullptr };
+    return (minor ? min : maj)[mod12 (interval)];
+}
+
 // Where a pitch class sits on the circle: 0 is the top, counted clockwise in 30 degree steps.
 inline int slotOf (int pc, bool fifths) { return fifths ? mod12 (7 * pc) : mod12 (pc); }
 
