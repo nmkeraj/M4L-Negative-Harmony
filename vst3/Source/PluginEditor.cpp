@@ -16,8 +16,8 @@ const Colour buttonBlue  (0xffd4e6f6);
 const Colour ticked      (0xffffdc9a);
 const Colour blackKey    (0xff1a1a1a);
 const Colour rootOrange  (0xffe05c00);
-const Colour heldIn      (0xff8ccaff);   // note coming in
-const Colour heldOut     (0xffffb866);   // note going out
+const Colour heldIn      (0xffffb866);   // note coming in (orange)
+const Colour heldOut     (0xff8ccaff);   // note going out (blue)
 const Colour majorBand   (0xffefb4b0);
 const Colour minorBand   (0xffb0cff0);
 const Colour dimBand     (0xffb4efca);
@@ -175,7 +175,7 @@ juce::String NegativeHarmonyEditor::getTooltip()
         case Part::in:        return "The note you played or clicked.";
         case Part::out:       return "The note that comes out for it.";
         case Part::info:      return "Show or hide these pop-up tips.";
-        case Part::circle:    return "White wedges are the notes of the key (Root and Mode), with their chords inside. Blue: notes you play. Orange: notes that come out. The orange line is the mirror axis, and the lines in the middle join each note to its mirror partner. Click a note to preview it in In/Out. Double-click it to make it the Root. Right-click for the Mode menu.";
+        case Part::circle:    return "White wedges are the notes of the key (Root and Mode), with their chords inside. Orange: notes you play. Blue: notes that come out. The orange line is the mirror axis, and the lines in the middle join each note to its mirror partner. Click a note to preview it in In/Out. Double-click it to make it the Root. Right-click for the Mode menu.";
         case Part::none:      break;
     }
     return {};
