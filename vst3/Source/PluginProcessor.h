@@ -18,7 +18,7 @@ public:
     static constexpr const char* layoutID    = "layout";     // 0 = 5ths, 1 = Chrom
     static constexpr const char* noteNamesID = "noteNames";  // 0 = sharps, 1 = flats
     static constexpr const char* infoID      = "info";
-    static constexpr const char* keyModeID   = "keyMode";    // 0 = major, 1 = minor
+    static constexpr const char* keyModeID   = "keyMode";    // nh::KeyMode, 1 = Major
 
     juce::AudioProcessorValueTreeState params;
 
@@ -27,7 +27,7 @@ public:
     bool isFifths() const;
     bool useFlats() const;
     bool infoOn() const;
-    bool isMinor() const;
+    int  getKeyMode() const;
     bool midiRootTicked() const;
     void setParam (const char* id, float plainValue);
 
