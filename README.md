@@ -47,6 +47,34 @@ is its reflection across that line.
 2. Drag it onto a MIDI track in Ableton Live, before the instrument.
 3. Requires Live with Max for Live. It was last saved with Max 9.1.
 
+## VST3 for other DAWs (Windows)
+
+There is also a VST3 version of `Negative Harmony` for DAWs other than Live, such as
+Reaper, Bitwig, Cubase, Studio One or FL Studio. It does the same thing and has the same
+window: the circle, Root, MIDI, Translate to, In/Out, Chrom / 5ths, ♭ / # and Info. The
+window can be resized from its bottom-right corner.
+
+![Negative Harmony VST3](docs/vst3.png)
+
+1. Download `Negative-Harmony-VST3-Windows.zip` from the **Negative Harmony VST3 (Windows)**
+   release on GitHub (Releases, on the right of the repository page) and unzip it.
+2. Copy the `Negative Harmony.vst3` folder to `C:\Program Files\Common Files\VST3`.
+3. Rescan plugins in your DAW.
+
+The plugin is an instrument that makes no sound: it takes MIDI in and sends the mirrored
+MIDI out. Use it where your DAW lets one plugin's MIDI output play another instrument:
+
+- **Reaper**: put it in the track's FX chain before the instrument.
+- **Bitwig**: put it before the instrument on the same track.
+- **Cubase / Studio One / FL Studio**: put it on its own instrument track, then set the
+  instrument's track (or channel) to take its MIDI input from Negative Harmony.
+
+In Ableton Live, use the `.amxd` devices instead.
+
+The source code is in `vst3/` (C++ with [JUCE](https://juce.com)). GitHub builds and tests it
+on Windows on every change (`.github/workflows/vst3.yml`). The note logic is checked against
+the Max for Live device for every note, Root and mode (`vst3/tests`).
+
 ## Controls
 
 | Control | What it does |
@@ -85,7 +113,8 @@ pass through unchanged.
   chromatic after a click on **Chrom**; the choice is saved with the Live set).
 - `Negative Harmony 5ths.amxd`: the same device, always a circle of fifths.
 - `Negative Harmony Chromatic.amxd`: the same device, always in chromatic order.
-- `docs/`: the preview pictures of the three devices.
+- `docs/`: the preview pictures of the devices and of the VST3.
+- `vst3/`: the VST3 version's source code and tests; `.github/workflows/vst3.yml` builds it for Windows.
 - `tools/rotate_circle.py`: turns the note circle by a given angle by editing the
   `.amxd` file directly. It moves the buttons and lights and turns every frame of
   the line image, so they stay aligned. Example:
