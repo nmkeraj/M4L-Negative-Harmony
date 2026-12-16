@@ -171,18 +171,33 @@ int main (int argc, char** argv)
         check (q.getRoot() == 9 && q.getMode() == 2 && ! q.isFifths() && q.useFlats() && q.infoOn(), "settings are saved with the project");
     }
 
+    // Key mode: saved, and the notes that come out don't change
+    {
+        NegativeHarmonyProcessor k;
+        k.prepareToPlay (44100.0, 64);
+        k.setParam (NegativeHarmonyProcessor::rootID, 9.0f);
+        const auto a = run (k, { on (60) }); run (k, { off (60) });
+        k.setParam (NegativeHarmonyProcessor::keyModeID, 1.0f);
+        const auto b = run (k, { on (60) }); run (k, { off (60) });
+        juce::MemoryBlock st; k.getStateInformation (st);
+        NegativeHarmonyProcessor q; q.setStateInformation (st.getData(), (int) st.getSize());
+        check (a.size() == 1 && b.size() == 1 && a[0].note == b[0].note && q.isMinor() && nh::inKey (3, true) && ! nh::inKey (3, false),
+               "key mode: A min plays like A Maj, is saved, and has the minor third in its scale");
+    }
+
     // Pictures of the window
     if (argc > 1)
     {
         const juce::File dir (juce::File::getCurrentWorkingDirectory().getChildFile (argv[1]));
         dir.createDirectory();
-        auto shot = [&] (const char* name, int root, bool chrom, bool flats, int heldNote, int scale)
+        auto shot = [&] (const char* name, int root, bool chrom, bool flats, int heldNote, int scale, bool minor = false)
         {
             NegativeHarmonyProcessor s;
             s.prepareToPlay (44100.0, 64);
             s.setParam (NegativeHarmonyProcessor::rootID, (float) root);
             s.setParam (NegativeHarmonyProcessor::layoutID, chrom ? 1.0f : 0.0f);
             s.setParam (NegativeHarmonyProcessor::noteNamesID, flats ? 1.0f : 0.0f);
+            s.setParam (NegativeHarmonyProcessor::keyModeID, minor ? 1.0f : 0.0f);
             if (heldNote >= 0) run (s, { on (heldNote) });
             std::unique_ptr<juce::AudioProcessorEditor> ed (s.createEditor());
             ed->setSize ((int) NegativeHarmonyEditor::baseW * scale, (int) NegativeHarmonyEditor::baseH * scale);
@@ -194,6 +209,8 @@ int main (int argc, char** argv)
         };
         shot ("vst3-5ths.png", 0, false, false, 57, 4);
         shot ("vst3-chrom.png", 9, true, true, 64, 4);
+        shot ("dev-amaj.png", 9, false, false, 64, 4, false);
+        shot ("dev-amin.png", 9, false, false, 64, 4, true);
     }
 
     std::printf ("%s\n", failures == 0 ? "all plugin checks passed" : "SOME PLUGIN CHECKS FAILED");

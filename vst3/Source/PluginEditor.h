@@ -28,7 +28,7 @@ public:
     static constexpr float baseW = 244.0f, baseH = 169.0f;
 
 private:
-    enum class Part { none, layout, noteNames, root, midi, translate, in, out, info, circle };
+    enum class Part { none, layout, noteNames, root, keyMode, midi, translate, in, out, info, circle };
 
     void timerCallback() override;
     juce::Point<float> toBase (juce::Point<float> p) const;
