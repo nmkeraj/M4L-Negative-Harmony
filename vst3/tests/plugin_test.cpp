@@ -148,7 +148,7 @@ int main (int argc, char** argv)
         run (p, { off (64) });
         const bool clear = p.heldInMask.load() == 0 && p.heldOutMask.load() == 0;
         run (p, { off (50) });   // a stray note-off
-        check (lit && clear && p.heldInMask.load() == 0, "lights: E held lights E blue and D# orange; release clears; stray note-off lights nothing");
+        check (lit && clear && p.heldInMask.load() == 0, "lights: E held lights E orange and D# blue; release clears; stray note-off lights nothing");
     }
 
     // Preview from a click: no MIDI, In/Out show the note in octave 3 and its partner

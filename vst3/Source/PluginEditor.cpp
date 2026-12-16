@@ -128,7 +128,7 @@ juce::String NegativeHarmonyEditor::getTooltip()
         case Part::in:        return "The note you played or clicked.";
         case Part::out:       return "The note that comes out for it.";
         case Part::info:      return "Show or hide these pop-up tips.";
-        case Part::circle:    return "Blue lights show the notes you play and orange lights the notes that come out. Click a note to preview it in In/Out. Double-click it to make it the Root. Right-click for the Mode menu. Notes outside the key are faded.";
+        case Part::circle:    return "Orange lights show the notes you play and blue lights the notes that come out. Click a note to preview it in In/Out. Double-click it to make it the Root. Right-click for the Mode menu. Notes outside the key are faded.";
         case Part::none:      break;
     }
     return {};
@@ -219,14 +219,14 @@ void NegativeHarmonyEditor::paint (juce::Graphics& g)
         g.drawLine ({ circleCentre - d * len, circleCentre + d * len }, 1.6f);
     }
 
-    // Lights: blue for notes coming in, orange for notes going out
+    // Lights: orange for notes coming in, blue for notes going out
     const auto inMask = proc.heldInMask.load(), outMask = proc.heldOutMask.load();
     for (int pc = 0; pc < 12; ++pc)
         for (int k = 0; k < 2; ++k)
         {
             const bool on = ((k == 0 ? inMask : outMask) >> pc) & 1u;
             if (! on) continue;
-            const Colour c = k == 0 ? lightBlue : lightOrange;
+            const Colour c = k == 0 ? lightOrange : lightBlue;
             const auto p = notePos (pc);
             const float r = noteRadius + 7.0f;
             juce::ColourGradient glow (c.withAlpha (0.95f), p.x, p.y, c.withAlpha (0.0f), p.x + r, p.y, true);
