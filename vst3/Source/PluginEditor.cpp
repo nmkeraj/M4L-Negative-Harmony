@@ -5,21 +5,24 @@ namespace
 {
 using juce::Colour;
 using R = juce::Rectangle<float>;
+using juce::MathConstants;
 
-// Colours
-const Colour background  (0xff3e3e3e);
-const Colour labelText   (0xffebebeb);
-const Colour whiteKey    (0xffe5e5e5);
-const Colour blackKey    (0xff161616);
-const Colour darkText    (0xff1f1f1f);
-const Colour lightText   (0xffffffff);
+// Colours: a light, paper-like look with a ring of key wedges
+const Colour background  (0xffffffff);
+const Colour ink         (0xff000000);
+const Colour inKey       (0xffffffff);   // wedge of a note in the Root's major scale
+const Colour outOfKey    (0xffdcdcdc);   // other wedges
+const Colour buttonBlue  (0xffd4e6f6);
+const Colour ticked      (0xffffdc9a);
+const Colour blackKey    (0xff1a1a1a);
 const Colour rootOrange  (0xffe05c00);
-const Colour boxDark     (0xff282828);
-const Colour boxBorder   (0xff191919);
-const Colour lightBlue   (0xff2fb4ff);
-const Colour lightOrange (0xffff9628);
-const Colour curveColour (0xff121212);
-const Colour axisColour  (0xffe0e0e0);
+const Colour heldIn      (0xff8ccaff);   // note coming in
+const Colour heldOut     (0xffffb866);   // note going out
+const Colour majorBand   (0xffefb4b0);
+const Colour minorBand   (0xffb0cff0);
+const Colour dimBand     (0xffb4efca);
+const Colour partnerLine (0xff6a6a6a);
+const Colour axisColour  (0xffe05c00);
 
 // Layout, in the device's own coordinates (244 x 169)
 const R layoutBtn    { 5.0f, 4.0f, 32.0f, 15.0f };
@@ -30,14 +33,79 @@ const R translateBox { 7.9f, 80.5f, 65.4f, 15.0f };
 const R inBox        { 37.0f, 104.0f, 36.0f, 15.0f };
 const R outBox       { 37.0f, 124.0f, 36.0f, 15.0f };
 const R infoBox      { 226.0f, 3.0f, 15.0f, 15.0f };
-const juce::Point<float> circleCentre { 158.0f, 85.4f };
-const float circleRadius = 58.0f, noteRadius = 12.5f;
+
+// The circle: a coloured band (chord types), the note wedges, the chord numerals, and the centre
+const juce::Point<float> centre { 158.0f, 84.5f };
+const float bandOuter = 80.0f, bandInner = 74.0f;
+const float noteInner = 46.0f;
+const float numeralInner = 32.0f;
 
 const char* translateNames[] = { "Higher Note", "Nearest Note", "Mirror" };
 
 juce::Font font (float size, bool bold)
 {
     return juce::Font (juce::FontOptions (size, bold ? juce::Font::bold : juce::Font::plain));
+}
+
+// "C#" -> "C♯", "Bb" -> "B♭"
+juce::String pretty (const char* name)
+{
+    juce::String s (name);
+    if (s.length() == 2)
+        s = s.substring (0, 1) + juce::String (juce::CharPointer_UTF8 (s[1] == '#' ? "\xe2\x99\xaf" : "\xe2\x99\xad"));
+    return s;
+}
+
+float slotAngle (float slot) { return MathConstants<float>::twoPi * slot / 12.0f; }
+
+juce::Point<float> polar (float radius, float angle)
+{
+    return { centre.x + radius * std::sin (angle), centre.y - radius * std::cos (angle) };
+}
+
+// Chord degree of a pitch class in the Root's major key, or nullptr if it isn't in the key.
+const char* numeral (int interval)
+{
+    switch (nh::mod12 (interval))
+    {
+        case 0:  return "I";
+        case 7:  return "V";
+        case 5:  return "IV";
+        case 2:  return "ii";
+        case 9:  return "vi";
+        case 4:  return "iii";
+        case 11: return "vii\xc2\xb0";
+        default: return nullptr;
+    }
+}
+
+// 0 = major chord, 1 = minor, 2 = diminished, -1 = not in the key
+int chordType (int interval)
+{
+    switch (nh::mod12 (interval))
+    {
+        case 0: case 5: case 7: return 0;
+        case 2: case 4: case 9: return 1;
+        case 11:                return 2;
+        default:                return -1;
+    }
+}
+
+// Text written along an arc, centred on the given angle.
+void drawArcText (juce::Graphics& g, const juce::String& text, float radius, float angle, float size)
+{
+    const auto f = font (size, false);
+    g.setFont (f);
+    const float spacing = size * 1.05f;
+    const float total = spacing * (float) (text.length() - 1);
+    for (int i = 0; i < text.length(); ++i)
+    {
+        const float a = angle + ((float) i * spacing - total / 2.0f) / radius;
+        const auto p = polar (radius, a);
+        juce::Graphics::ScopedSaveState s (g);
+        g.addTransform (juce::AffineTransform::rotation (a, p.x, p.y));
+        g.drawText (juce::String::charToString (text[i]), R (p.x - size, p.y - size / 2, size * 2, size), juce::Justification::centred);
+    }
 }
 } // namespace
 
@@ -89,18 +157,11 @@ juce::Point<float> NegativeHarmonyEditor::toBase (juce::Point<float> p) const
 
 juce::Point<float> NegativeHarmonyEditor::notePos (int pc) const
 {
-    const auto angle = juce::MathConstants<float>::twoPi * (float) nh::slotOf (pc, proc.isFifths()) / 12.0f;
-    return { circleCentre.x + circleRadius * std::sin (angle), circleCentre.y - circleRadius * std::cos (angle) };
+    return polar ((bandInner + noteInner) / 2.0f, slotAngle ((float) nh::slotOf (pc, proc.isFifths())));
 }
 
 NegativeHarmonyEditor::Part NegativeHarmonyEditor::partAt (juce::Point<float> b, int* pc) const
 {
-    for (int i = 0; i < 12; ++i)
-        if (notePos (i).getDistanceFrom (b) <= noteRadius)
-        {
-            if (pc != nullptr) *pc = i;
-            return Part::circle;
-        }
     if (layoutBtn.contains (b))    return Part::layout;
     if (noteNamesBtn.contains (b)) return Part::noteNames;
     if (rootBox.contains (b))      return Part::root;
@@ -109,7 +170,21 @@ NegativeHarmonyEditor::Part NegativeHarmonyEditor::partAt (juce::Point<float> b,
     if (inBox.contains (b))        return Part::in;
     if (outBox.contains (b))       return Part::out;
     if (infoBox.contains (b))      return Part::info;
-    if (circleCentre.getDistanceFrom (b) <= circleRadius + noteRadius) return Part::circle;
+
+    const float d = centre.getDistanceFrom (b);
+    if (d <= bandOuter)
+    {
+        if (d >= numeralInner && d <= bandInner && pc != nullptr)
+        {
+            // Which wedge: angle clockwise from the top, in slots
+            float a = std::atan2 (b.x - centre.x, centre.y - b.y);
+            if (a < 0) a += MathConstants<float>::twoPi;
+            const int slot = nh::mod12 (juce::roundToInt (a / MathConstants<float>::twoPi * 12.0f));
+            for (int i = 0; i < 12; ++i)
+                if (nh::slotOf (i, proc.isFifths()) == slot) *pc = i;
+        }
+        return Part::circle;
+    }
     return Part::none;
 }
 
@@ -125,7 +200,7 @@ juce::String NegativeHarmonyEditor::getTooltip()
         case Part::in:        return "The note you played or clicked.";
         case Part::out:       return "The note that comes out for it.";
         case Part::info:      return "Show or hide these pop-up tips.";
-        case Part::circle:    return "Blue lights show the notes you play and orange lights the notes that come out. Click a note to preview it in In/Out. Double-click it to make it the Root.";
+        case Part::circle:    return "White wedges are the notes of the Root's major key, with their chords inside. Blue: notes you play. Orange: notes that come out. The orange line is the mirror axis, and the lines in the middle join each note to its mirror partner. Click a note to preview it in In/Out. Double-click it to make it the Root.";
         case Part::none:      break;
     }
     return {};
@@ -135,8 +210,8 @@ void NegativeHarmonyEditor::drawBox (juce::Graphics& g, R r, Colour bg, Colour t
 {
     g.setColour (bg);
     g.fillRect (r);
-    g.setColour (boxBorder);
-    g.drawRect (r, 0.6f);
+    g.setColour (ink);
+    g.drawRect (r, 0.7f);
     g.setColour (text);
     g.setFont (font (fontSize, bold));
     g.drawFittedText (s, r.toNearestInt(), juce::Justification::centred, 1, 0.8f);
@@ -146,12 +221,12 @@ void NegativeHarmonyEditor::drawNoteBox (juce::Graphics& g, R r, int note)
 {
     if (note < 0)
     {
-        drawBox (g, r, whiteKey, darkText, {}, 8.5f);
+        drawBox (g, r, inKey, ink, {}, 8.5f);
         return;
     }
     const bool black = nh::isBlackKey (note);
-    const juce::String text = juce::String (nh::noteName (note, proc.useFlats())) + juce::String (nh::liveOctave (note));
-    drawBox (g, r, black ? blackKey : whiteKey, black ? lightText : darkText, text, 8.5f);
+    const juce::String text = pretty (nh::noteName (note, proc.useFlats())) + juce::String (nh::liveOctave (note));
+    drawBox (g, r, black ? blackKey : inKey, black ? Colour (0xffffffff) : ink, text, 8.5f, true);
 }
 
 void NegativeHarmonyEditor::paint (juce::Graphics& g)
@@ -163,11 +238,11 @@ void NegativeHarmonyEditor::paint (juce::Graphics& g)
     const bool fifths = proc.isFifths(), flats = proc.useFlats();
 
     // Buttons at the top: each shows what a click switches to.
-    drawBox (g, layoutBtn, whiteKey, darkText, fifths ? "Chrom" : "5ths", 8.5f);
-    drawBox (g, noteNamesBtn, whiteKey, darkText, flats ? "#" : juce::String (juce::CharPointer_UTF8 ("\xe2\x99\xad")), 10.0f);
+    drawBox (g, layoutBtn, buttonBlue, ink, fifths ? "Chrom" : "5ths", 8.5f, true);
+    drawBox (g, noteNamesBtn, buttonBlue, ink, juce::String (juce::CharPointer_UTF8 (flats ? "\xe2\x99\xaf" : "\xe2\x99\xad")), 10.0f, true);
 
     // Labels
-    g.setColour (labelText);
+    g.setColour (ink);
     g.setFont (font (10.0f, true));
     g.drawText ("Root", R (5.0f, 24.0f, 34.0f, 17.0f), juce::Justification::centredLeft);
     g.drawText ("MIDI", R (5.0f, 43.0f, 34.0f, 17.0f), juce::Justification::centredLeft);
@@ -176,70 +251,115 @@ void NegativeHarmonyEditor::paint (juce::Graphics& g)
     g.drawText ("Out", R (7.9f, 123.0f, 28.0f, 17.0f), juce::Justification::centredLeft);
     g.drawText ("Info", R (198.0f, 2.0f, 27.0f, 17.0f), juce::Justification::centredRight);
 
-    // Root, MIDI, Translate to
-    drawBox (g, rootBox, boxDark, labelText, nh::noteName (root, flats), 8.5f);
-    g.setColour (proc.midiRootTicked() ? lightOrange : boxDark);
-    g.fillRect (midiBox);
-    g.setColour (boxBorder);
-    g.drawRect (midiBox, 0.6f);
-    drawBox (g, translateBox, boxDark, labelText, juce::String (translateNames[proc.getMode()]) + juce::String (juce::CharPointer_UTF8 ("  \xe2\x96\xbe")), 8.5f);
-    g.setColour (proc.infoOn() ? lightOrange : boxDark);
-    g.fillRect (infoBox);
-    g.setColour (boxBorder);
-    g.drawRect (infoBox, 0.6f);
+    // Root, MIDI, Translate to, Info
+    drawBox (g, rootBox, inKey, ink, pretty (nh::noteName (root, flats)), 9.0f, true);
+    drawBox (g, midiBox, proc.midiRootTicked() ? ticked : inKey, ink, {}, 8.0f);
+    drawBox (g, translateBox, inKey, ink, juce::String (translateNames[proc.getMode()]) + juce::String (juce::CharPointer_UTF8 ("  \xe2\x96\xbe")), 8.5f, true);
+    drawBox (g, infoBox, proc.infoOn() ? ticked : inKey, ink, {}, 8.0f);
 
     // In / Out
     drawNoteBox (g, inBox, proc.lastIn.load());
     drawNoteBox (g, outBox, proc.lastOut.load());
 
-    // Curves: each note to its mirror partner
-    g.setColour (curveColour);
+    const auto inMask = proc.heldInMask.load(), outMask = proc.heldOutMask.load();
+    const float half = slotAngle (0.5f);
+
+    // Band: which chords of the key are major, minor or diminished
+    for (int pc = 0; pc < 12; ++pc)
+    {
+        const int type = chordType (pc - root);
+        if (type < 0) continue;
+        const float a = slotAngle ((float) nh::slotOf (pc, fifths));
+        juce::Path wedge;
+        wedge.addPieSegment (centre.x - bandOuter, centre.y - bandOuter, 2 * bandOuter, 2 * bandOuter, a - half, a + half, bandInner / bandOuter);
+        g.setColour (type == 0 ? majorBand : type == 1 ? minorBand : dimBand);
+        g.fillPath (wedge);
+        g.setColour (ink);
+        g.strokePath (wedge, juce::PathStrokeType (0.4f));
+    }
+    if (fifths)   // in fifths order each group sits together, so it gets a name
+    {
+        g.setColour (ink);
+        const float r = (bandInner + bandOuter) / 2.0f, s = 4.2f;
+        const float rootSlot = (float) nh::slotOf (root, true);
+        drawArcText (g, "MAJOR", r, slotAngle (rootSlot), s);
+        drawArcText (g, "MINOR", r, slotAngle (rootSlot + 3.0f), s);
+        drawArcText (g, "DIM", r, slotAngle (rootSlot + 5.0f), s);
+    }
+
+    // Note wedges and numeral wedges
+    for (int pc = 0; pc < 12; ++pc)
+    {
+        const float a = slotAngle ((float) nh::slotOf (pc, fifths));
+        const char* deg = numeral (pc - root);
+        Colour fill = deg != nullptr ? inKey : outOfKey;
+        if ((outMask >> pc) & 1u) fill = heldOut;
+        if ((inMask >> pc) & 1u)  fill = heldIn;
+
+        juce::Path noteWedge, numeralWedge;
+        noteWedge.addPieSegment (centre.x - bandInner, centre.y - bandInner, 2 * bandInner, 2 * bandInner, a - half, a + half, noteInner / bandInner);
+        numeralWedge.addPieSegment (centre.x - noteInner, centre.y - noteInner, 2 * noteInner, 2 * noteInner, a - half, a + half, numeralInner / noteInner);
+        g.setColour (fill);
+        g.fillPath (noteWedge);
+        g.setColour (deg != nullptr ? inKey : outOfKey);
+        g.fillPath (numeralWedge);
+        g.setColour (ink);
+        g.strokePath (noteWedge, juce::PathStrokeType (0.45f));
+        if (deg != nullptr)
+            g.strokePath (numeralWedge, juce::PathStrokeType (0.3f));
+
+        const auto np = polar ((bandInner + noteInner) / 2.0f, a);
+        g.setColour (pc == root ? rootOrange : ink);
+        g.setFont (font (13.0f, false));
+        g.drawText (pretty (nh::noteName (pc, flats)), R (np.x - 15, np.y - 9, 30, 18), juce::Justification::centred);
+
+        if (deg != nullptr)
+        {
+            const auto dp = polar ((noteInner + numeralInner) / 2.0f, a);
+            g.setFont (font (7.5f, false));
+            g.setColour (ink);
+            g.drawText (juce::String (juce::CharPointer_UTF8 (deg)), R (dp.x - 10, dp.y - 5, 20, 10), juce::Justification::centred);
+        }
+    }
+    // Outline around the numeral ring
+    g.setColour (ink);
+    g.drawEllipse (centre.x - noteInner, centre.y - noteInner, 2 * noteInner, 2 * noteInner, 0.9f);
+    g.drawEllipse (centre.x - bandInner, centre.y - bandInner, 2 * bandInner, 2 * bandInner, 0.6f);
+
+    // Centre: each note joined to its mirror partner
+    g.setColour (background);
+    g.fillEllipse (centre.x - numeralInner, centre.y - numeralInner, 2 * numeralInner, 2 * numeralInner);
+    g.setColour (ink);
+    g.drawEllipse (centre.x - numeralInner, centre.y - numeralInner, 2 * numeralInner, 2 * numeralInner, 0.9f);
+    const float rim = numeralInner - 1.0f;
     for (int a = 0; a < 12; ++a)
     {
         const int b = nh::mod12 (2 * root + 7 - a);
         if (b <= a) continue;
-        const auto pa = notePos (a), pb = notePos (b);
+        const auto pa = polar (rim, slotAngle ((float) nh::slotOf (a, fifths)));
+        const auto pb = polar (rim, slotAngle ((float) nh::slotOf (b, fifths)));
         juce::Path path;
         path.startNewSubPath (pa);
-        path.cubicTo (pa + (circleCentre - pa) * 0.55f, pb + (circleCentre - pb) * 0.55f, pb);
-        g.strokePath (path, juce::PathStrokeType (1.6f));
+        path.cubicTo (pa + (centre - pa) * 0.5f, pb + (centre - pb) * 0.5f, pb);
+        const bool lit = (((inMask | outMask) >> a) & 1u) && (((inMask | outMask) >> b) & 1u);
+        g.setColour (lit ? ink : partnerLine);
+        g.strokePath (path, juce::PathStrokeType (lit ? 1.4f : 0.8f));
     }
 
-    // Mirror axis
+    // Root pointer, just inside the numeral ring
     {
-        const float angle = juce::MathConstants<float>::twoPi * (float) nh::axisSlot (root, fifths) / 12.0f;
-        const juce::Point<float> d { std::sin (angle), -std::cos (angle) };
-        const float len = circleRadius + 4.0f;
+        const float a = slotAngle ((float) nh::slotOf (root, fifths));
+        juce::Path tri;
+        tri.addTriangle (polar (numeralInner - 0.5f, a), polar (numeralInner - 4.5f, a - 0.09f), polar (numeralInner - 4.5f, a + 0.09f));
+        g.setColour (ink);
+        g.fillPath (tri);
+    }
+
+    // Mirror axis, across the whole circle (it runs along two wedge borders)
+    {
+        const float a = slotAngle ((float) nh::axisSlot (root, fifths));
         g.setColour (axisColour);
-        g.drawLine ({ circleCentre - d * len, circleCentre + d * len }, 1.6f);
-    }
-
-    // Lights: blue for notes coming in, orange for notes going out
-    const auto inMask = proc.heldInMask.load(), outMask = proc.heldOutMask.load();
-    for (int pc = 0; pc < 12; ++pc)
-        for (int k = 0; k < 2; ++k)
-        {
-            const bool on = ((k == 0 ? inMask : outMask) >> pc) & 1u;
-            if (! on) continue;
-            const Colour c = k == 0 ? lightBlue : lightOrange;
-            const auto p = notePos (pc);
-            const float r = noteRadius + 7.0f;
-            juce::ColourGradient glow (c.withAlpha (0.95f), p.x, p.y, c.withAlpha (0.0f), p.x + r, p.y, true);
-            glow.addColour (noteRadius / r, c.withAlpha (0.8f));
-            g.setGradientFill (glow);
-            g.fillEllipse (p.x - r, p.y - r, 2 * r, 2 * r);
-        }
-
-    // Notes
-    for (int pc = 0; pc < 12; ++pc)
-    {
-        const auto p = notePos (pc);
-        const bool black = nh::isBlackKey (pc);
-        g.setColour (black ? blackKey : whiteKey);
-        g.fillEllipse (p.x - noteRadius, p.y - noteRadius, 2 * noteRadius, 2 * noteRadius);
-        g.setColour (pc == root ? rootOrange : (black ? lightText : darkText));
-        g.setFont (font (black ? 10.5f : 12.0f, true));
-        g.drawText (nh::noteName (pc, flats), R (p.x - noteRadius, p.y - noteRadius, 2 * noteRadius, 2 * noteRadius), juce::Justification::centred);
+        g.drawLine ({ polar (bandOuter, a), polar (bandOuter, a + MathConstants<float>::pi) }, 1.5f);
     }
 }
 
