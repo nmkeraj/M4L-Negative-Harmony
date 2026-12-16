@@ -127,7 +127,7 @@ juce::String NegativeHarmonyEditor::getTooltip()
         case Part::translate: return "Where the mirrored note lands. Higher Note: always above the played note. Nearest Note: within a fifth of it. Mirror: an exact reflection across the axis so rising lines fall.";
         case Part::in:        return "The note you played or clicked.";
         case Part::out:       return "The note that comes out for it.";
-        case Part::info:      return "Show or hide these pop-up tips.";
+        case Part::info:      return "Negative Harmony Device v" NH_VERSION ". Show or hide these pop-up tips.";
         case Part::circle:    return "Orange lights show the notes you play and blue lights the notes that come out. Click a note to preview it in In/Out. Double-click it to make it the Root. Right-click for the Mode menu. Notes outside the key are faded.";
         case Part::none:      break;
     }
