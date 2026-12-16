@@ -1,5 +1,5 @@
 cmake_minimum_required (VERSION 3.22)
-project (NegativeHarmony VERSION 1.0.0)
+project (NegativeHarmony VERSION 1.1.0)
 
 set (CMAKE_CXX_STANDARD 17)
 set (CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -41,6 +41,7 @@ set (NH_SOURCES
 
 target_sources (NegativeHarmony PRIVATE ${NH_SOURCES})
 target_compile_definitions (NegativeHarmony PUBLIC
+    NH_VERSION="${PROJECT_VERSION}"
     JUCE_WEB_BROWSER=0
     JUCE_USE_CURL=0
     JUCE_VST3_CAN_REPLACE_VST2=0)
@@ -58,7 +59,7 @@ if (NH_BUILD_TESTS)
 
     juce_add_console_app (nh_plugin_test PRODUCT_NAME "nh_plugin_test")
     target_sources (nh_plugin_test PRIVATE tests/plugin_test.cpp ${NH_SOURCES})
-    target_compile_definitions (nh_plugin_test PRIVATE JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0 JUCE_STANDALONE_APPLICATION=1)
+    target_compile_definitions (nh_plugin_test PRIVATE NH_VERSION="${PROJECT_VERSION}" JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0 JUCE_STANDALONE_APPLICATION=1)
     target_link_libraries (nh_plugin_test PRIVATE juce::juce_audio_utils juce::juce_recommended_config_flags)
     add_test (NAME plugin COMMAND nh_plugin_test)
 endif ()
