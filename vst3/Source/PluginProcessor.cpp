@@ -17,7 +17,7 @@ static juce::AudioProcessorValueTreeState::ParameterLayout createLayout()
                     StringArray { "Sharps", "Flats" }, 0));
     layout.add (std::make_unique<AudioParameterBool> (ParameterID { NegativeHarmonyProcessor::infoID, 1 }, "Info", false));
     layout.add (std::make_unique<AudioParameterChoice> (ParameterID { NegativeHarmonyProcessor::keyModeID, 1 }, "Mode",
-                    StringArray { "Lydian", "Major", "Mixolydian", "Dorian", "Minor", "Phrygian", "Locrian" }, 1));
+                    StringArray { "Lydian", "Major / Ionian", "Mixolydian", "Dorian", "N. Minor / Aeolian", "Phrygian", "Locrian" }, 1));
     return layout;
 }
 

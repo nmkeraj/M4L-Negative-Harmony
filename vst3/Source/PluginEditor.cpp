@@ -28,7 +28,7 @@ const Colour axisColour  (0xffe05c00);
 const R layoutBtn    { 5.0f, 4.0f, 32.0f, 15.0f };
 const R noteNamesBtn { 41.0f, 4.0f, 32.0f, 15.0f };
 const R rootBox      { 40.5f, 25.0f, 32.5f, 15.0f };
-const R modeBox      { 7.9f, 146.0f, 65.4f, 15.0f };
+const R modeBox      { 7.9f, 146.0f, 95.0f, 15.0f };
 const R midiBox      { 40.5f, 44.0f, 15.0f, 15.0f };
 const R translateBox { 7.9f, 80.5f, 65.4f, 15.0f };
 const R inBox        { 37.0f, 104.0f, 36.0f, 15.0f };
