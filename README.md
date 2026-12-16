@@ -19,31 +19,19 @@ so:
 Major chords become minor chords, V7 becomes iv-type sounds, and so on, while the
 voice leading stays smooth.
 
-## Three versions
+## Two circle layouts
 
-**`Negative Harmony.amxd`** has both layouts in one device: the **Chrom / 5ths**
-button at the top left flips the circle between them. The button shows the layout a click
-switches *to*: *Chrom* while you see the circle of fifths (the default), *5ths* while you see
-the chromatic circle. The choice is saved with your Live set.
-
-![Negative Harmony](docs/device-duo.png)
-
-If you only want one layout, there are two single-layout versions:
-
-| `Negative Harmony Chromatic.amxd` | `Negative Harmony 5ths.amxd` |
-|---|---|
-| ![Chromatic circle](docs/device.png) | ![Circle of fifths](docs/device-co5.png) |
-| Notes in chromatic order: C, C#, D, … | Notes as a circle of fifths: C, G, D, A, E, B, F#, C#, G#, D#, A#, F |
-
-All three do exactly the same thing to your MIDI and have the same controls; only the
-circle is laid out differently. In the circle of fifths, the mirror axis runs between
-the root and its fifth (C and G for root C), so each note's negative-harmony partner
-is its reflection across that line.
+The device has both layouts: the **Chrom / 5ths** button at the top left flips the circle
+between the circle of fifths (C, G, D, A, …, the default) and chromatic order (C, C#, D, …).
+The button shows the layout a click switches *to*: *Chrom* while you see the circle of
+fifths, *5ths* while you see the chromatic circle. The choice is saved with your Live set.
+Only the picture changes: both layouts do exactly the same thing to your MIDI. In the circle
+of fifths, the mirror axis runs between the root and its fifth (C and G for root C), so each
+note's negative-harmony partner is its reflection across that line.
 
 ## Installation
 
-1. Download `Negative Harmony.amxd` (both layouts, switchable), or one of the single-layout
-   versions: `Negative Harmony Chromatic.amxd` or `Negative Harmony 5ths.amxd` (circle of fifths).
+1. Download `Negative Harmony.amxd`.
 2. Drag it onto a MIDI track in Ableton Live, before the instrument.
 3. Requires Live with Max for Live. It was last saved with Max 9.1.
 
@@ -94,8 +82,7 @@ the Max for Live device for every note, Root and mode (`vst3/tests`).
 
 The 12 notes sit around a circle with C at the top. In `Negative Harmony.amxd` they go
 round the circle of fifths (C, G, D, A, …) by default, or in chromatic order (C, C#, D, …)
-after a click on **Chrom**. `Negative Harmony 5ths.amxd` always shows the circle of fifths and
-`Negative Harmony Chromatic.amxd` always shows chromatic order. The white line is the
+after a click on **Chrom**. The white line is the
 mirror axis, and the curves connect each note to its mirror across it. Both turn when
 you change the Root. Notes that aren't in the key (Root plus Mode) are faded.
 A blue light shows the note coming in, and the orange light shows the note going out.
@@ -115,22 +102,11 @@ pass through unchanged.
 
 - `Negative Harmony.amxd`: the device, with both layouts (circle of fifths by default,
   chromatic after a click on **Chrom**; the choice is saved with the Live set).
-- `Negative Harmony 5ths.amxd`: the same device, always a circle of fifths.
-- `Negative Harmony Chromatic.amxd`: the same device, always in chromatic order.
-- `docs/`: the preview pictures of the devices and of the VST3.
+- `docs/`: the preview pictures of the device and of the VST3.
 - `vst3/`: the VST3 version's source code and tests; `.github/workflows/vst3.yml` builds it for Windows.
-- `tools/rotate_circle.py`: turns the note circle by a given angle by editing the
-  `.amxd` file directly. It moves the buttons and lights and turns every frame of
-  the line image, so they stay aligned. Example:
-
-  ```sh
-  python3 tools/rotate_circle.py "Negative Harmony Chromatic.amxd" out.amxd 30
-  ```
-
-  The angle is in degrees, clockwise. Requires Python 3 with Pillow.
 - `tools/simulate.py`: runs note events through the patch's wiring and prints what
   comes out, so you can check the logic without opening Max. It takes one or more
-  devices, for example `python3 tools/simulate.py *.amxd` to check all three.
+  devices, for example `python3 tools/simulate.py "Negative Harmony.amxd"`.
 
 ## Further reading
 
